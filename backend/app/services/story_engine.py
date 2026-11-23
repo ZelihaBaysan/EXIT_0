@@ -208,8 +208,11 @@ class StoryEngine:
         if not is_avail:
             raise ValueError(f"Choice is locked: {lock_reason}")
 
-        # Compute DSS analysis at this moment
-        available_choices = [ch for ch in current_scene.choices]
+        # Compute DSS analysis for available choices at this moment
+        choices_eval = cls.evaluate_choices_for_scene(db, current_scene, session)
+        available_choices = [c["choice_obj"] for c in choices_eval if c["is_available"]]
+        if not available_choices:
+            available_choices = [c["choice_obj"] for c in choices_eval]
         dss_analysis = DecisionEngine.evaluate_scene_decision(current_scene, available_choices, session)
 
         rec_choice_id = dss_analysis.get("recommended_choice_id")

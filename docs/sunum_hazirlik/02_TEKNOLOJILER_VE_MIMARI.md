@@ -23,7 +23,7 @@ Projede kullanılan tüm teknolojiler fiziksel kod tabanı üzerinde taranmış,
 | **CSS (Vanilla + Variables)**| Stil ve Tasarım | Arayüzün görselleştirilmesi | Cam efekti (glassmorphism), CRT vignette, göstergeler | `frontend/src/styles/*.css` | Harici ağır kütüphanelere (Tailwind vb.) bağımlı kalmadan tam kontrol | *"Afet simülasyonu atmosferini CSS değişkenleri ve donanım hızlandırmalı efektlerle hafif bir biçimde oluşturduk."* |
 | **Lucide React** | İkon Kütüphanesi | Vektörel SVG ikonlar | HUD göstergeleri ve buton sembolleri | `HUD.tsx`, `EdenPanel.tsx` vb. | Hafif, modern ve tutarlı UI ikonları | *"Kullanıcı arayüzünde okunabilirliği artırmak için standart vektörel semboller kullandık."* |
 | **SQLite** | İlişkisel Veritabanı | Dosya tabanlı SQL veritabanı | 13 tablonun yerel diskte saklanması (`exit0.db`) | `backend/exit0.db`, `database.py` | Sıfır konfigürasyon, sunucu gerektirmemesi ve %100 taşınabilirlik | *"Jüriye ve hocaya sunum yaparken harici bir veritabanı sunucusu (PostgreSQL/MySQL) kurma zorunluluğunu ortadan kaldırmak için taşınabilir SQLite kullandık."* |
-| **Pytest** | Test Çerçevesi | Otomatik birim ve entegrasyon testleri | KDS algoritmalarının ve API uçlarının matematiksel testi | `backend/tests/*.py` (23 test) | Matematiksel formüllerin doğruluğunu kanıtlamak | *"Tüm KDS formüllerimizin ve sınır durumlarımızın doğruluğunu 23 adet otomatik test ile kanıtladık."* |
+| **Pytest** | Test Çerçevesi | Otomatik birim ve entegrasyon testleri | KDS algoritmalarının ve API uçlarının matematiksel testi | `backend/tests/*.py` (30 test) | Matematiksel formüllerin doğruluğunu kanıtlamak | *"Tüm KDS formüllerimizin ve sınır durumlarımızın doğruluğunu 30 adet otomatik test ile kanıtladık."* |
 
 ---
 

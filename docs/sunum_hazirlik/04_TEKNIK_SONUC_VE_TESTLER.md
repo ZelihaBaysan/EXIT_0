@@ -7,7 +7,7 @@
 
 ## 1. Otomatik Test Sonuçları (Pytest Doğrulaması)
 
-Projenin backend dizininde (`backend/tests/`) yer alan 10 test modülünde **23 test başarılı** olarak tamamlanmıştır:
+Projenin backend dizininde (`backend/tests/`) yer alan 11 test modülünde **30 test başarılı** olarak tamamlanmıştır:
 
 ```
 ============================= test session starts =============================

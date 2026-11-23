@@ -97,8 +97,8 @@ Hoca kodları açıp baktığında veya *"Şu formülü nerede kodladın?"* dedi
 ### Soru 2: "TOPSIS'te maliyet (cost) kriteri var mı, nasıl yönettiniz?"
 > **Cevabınız:** *"Evet hocam, 6. kriterimiz olan **Tehdit Maruziyeti (Threat Exposure)** bir maliyet (Cost) kriteridir. TOPSIS kodumuzda (`topsis.py`), bu kriter için Pozitif İdeal Nokta ($A^+$) seçilirken en küçük (minimum) değer, Negatif İdeal Nokta ($A^-$) seçilirken ise en büyük (maksimum) değer alınmaktadır. Diğer 5 fayda kriterinde ise tam tersi uygulanmaktadır."*
 
-### Soru 3: "Dinamik öneri iptali (Sahte Sığınak) nasıl çalışıyor?"
-> **Cevabınız:** *"Bölüm 6'da EDEN ilk başta güvenli sanılan sığınağı önerir. Ancak karakterimiz odadaki saatlerin hep 14:17 olduğunu ve kopyalanmış cesetleri fark edince sisteme 'looped_safe_zone' kanıtı eklenir. Bayes motoru bu kanıtla 'Sahte Güvenli Alan' hipotezini fırlatır. KDS motoru bu yeni delille anında önceki önerisini iptal eder ve ekrana kırmızı renkli 'PREVIOUS RECOMMENDATION INVALIDATED' uyarısı basar. Bu, dinamik ortamlarda KDS'nin güncellenebilirliğini kanıtlar."*
+### Soru 3: "Dinamik öneri iptali (Sahte Sığınak) ve Bayes güncellemesi nasıl çalışıyor?"
+> **Cevabınız:** *"Bölüm 6'da karakterimiz odadaki saatlerin hep 14:17 olduğunu ve kopyalanmış cesetleri fark edince sisteme 'looped_safe_zone' kanıtı eklenir. Bayes motoru (`bayes.py`), bu delil ile 'Sahte Güvenli Alan' (false_safe_zone) hipotezinin posterior olasılığını %20'den %37.15'e günceller. KDS motoru (`decision_engine.py`) bu delille birlikte `dynamic_notice` oluşturarak ekrana kırmızı renkli 'PREVIOUS RECOMMENDATION INVALIDATED' uyarısını basar. Bu, dinamik afet ortamlarında delil akışıyla tehdit inançlarının güncellenmesini ve karar vericiye anında durum uyarısı iletilmesini sağlar."*
 
 ### Soru 4: "What-If analizi yapınca oyuncunun mevcut oyunu bozuluyor mu?"
 > **Cevabınız:** *"Hayır hocam, sistem veri tabanındaki aktif oturumu (session state) kesinlikle değiştirmez. SQLAlchemy session'ı commit edilmeden 'dry-run' olarak sadece o kararın hipotetik çıktısı bellekte simüle edilir, farklar kullanıcıya gösterilir ve oturum kaldığı yerden devam eder."*

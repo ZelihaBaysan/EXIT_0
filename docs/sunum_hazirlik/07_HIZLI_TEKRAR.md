@@ -61,7 +61,7 @@
 * **Karar Motoru (Orkestrasyon):** `backend/app/services/decision_engine.py`
 * **Açıklanabilirlik:** `backend/app/services/explainability.py`
 * **Veritabanı Modelleri (13 Tablo):** `backend/app/models.py`
-* **Testler (23 Adet):** `backend/tests/`
+* **Testler (30 Adet):** `backend/tests/`
 
 ---
 

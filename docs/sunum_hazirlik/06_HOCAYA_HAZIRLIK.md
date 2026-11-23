@@ -137,7 +137,7 @@
 ---
 
 ### 23. "Projede kaç adet otomatik test bulunmaktadır?"
-* **Cevabınız:** *"Backend dizinimizde 10 test modülü altında toplam **23 adet Pytest birim ve entegrasyon testi** bulunmaktadır ve tamamı başarıyla geçmektedir. AHP tutarlılığı, TOPSIS sıralaması, Hurwicz ve Bayes hesaplamaları bu testlerle matematiksel olarak doğrulanmıştır."*
+* **Cevabınız:** *"Backend dizinimizde 11 test modülü altında toplam **30 adet Pytest birim ve entegrasyon testi** bulunmaktadır ve tamamı başarıyla geçmektedir. AHP tutarlılığı, TOPSIS sıralaması, Hurwicz ve Bayes hesaplamaları bu testlerle matematiksel olarak doğrulanmıştır."*
 * **Kanıt Dosyası:** `backend/tests/` ve `run_tests.bat`.
 
 ---

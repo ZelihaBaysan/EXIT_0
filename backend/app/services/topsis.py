@@ -3,6 +3,18 @@ from typing import List, Dict, Any, Optional
 from ..config import CRITERIA_TYPES
 
 
+# Mapping between Final chapter criteria and general database criteria
+FINAL_CRITERIA_MAPPING = {
+    "survival": "safety",
+    "group_preservation": "information_gain",
+    "identity_certainty": "resource_preservation",
+    "system_stability": "group_cohesion",
+    "ethical_cost": "time_efficiency",
+    "failure_risk": "threat_exposure",
+}
+REVERSE_FINAL_MAPPING = {v: k for k, v in FINAL_CRITERIA_MAPPING.items()}
+
+
 def calculate_topsis(
     alternatives: List[Dict[str, Any]],
     weights: Dict[str, float],
@@ -49,7 +61,15 @@ def calculate_topsis(
     for i, alt in enumerate(alternatives):
         crit_dict = alt.get("criteria", {})
         for j, crit_key in enumerate(criteria_keys):
-            X[i, j] = float(crit_dict.get(crit_key, 50.0))
+            if crit_key in crit_dict:
+                val = crit_dict[crit_key]
+            elif crit_key in FINAL_CRITERIA_MAPPING and FINAL_CRITERIA_MAPPING[crit_key] in crit_dict:
+                val = crit_dict[FINAL_CRITERIA_MAPPING[crit_key]]
+            elif crit_key in REVERSE_FINAL_MAPPING and REVERSE_FINAL_MAPPING[crit_key] in crit_dict:
+                val = crit_dict[REVERSE_FINAL_MAPPING[crit_key]]
+            else:
+                val = 50.0
+            X[i, j] = float(val)
 
     # 2. Vector Normalization: r_ij = x_ij / sqrt(sum_i(x_ij^2))
     norm_factors = np.sqrt(np.sum(X ** 2, axis=0))

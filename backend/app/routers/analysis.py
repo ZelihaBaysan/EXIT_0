@@ -13,6 +13,7 @@ from ..schemas import (
     SensitivityResponse,
 )
 from ..services.decision_engine import DecisionEngine
+from ..services.story_engine import StoryEngine
 from ..services.what_if import simulate_what_if
 from ..services.sensitivity import calculate_sensitivity
 from ..services.ahp import get_default_ahp_weights
@@ -33,7 +34,12 @@ def get_decision_analysis(
     if not scene:
         raise HTTPException(status_code=404, detail="Mevcut sahne bulunamadı.")
 
-    available_choices = [c for c in scene.choices]
+    # Only evaluate choices that satisfy current player conditions for recommendation
+    choices_eval = StoryEngine.evaluate_choices_for_scene(db, scene, session)
+    available_choices = [c["choice_obj"] for c in choices_eval if c["is_available"]]
+    if not available_choices:
+        available_choices = [c["choice_obj"] for c in choices_eval]
+
     analysis = DecisionEngine.evaluate_scene_decision(scene, available_choices, session)
 
     ranking_items = [
@@ -82,6 +88,12 @@ def run_what_if_analysis(session_id: str, payload: WhatIfRequest, db: Session = 
     alt_choice = db.query(Choice).filter(Choice.id == payload.alternate_choice_id).first()
     if not alt_choice:
         raise HTTPException(status_code=404, detail="Alternatif seçenek bulunamadı.")
+
+    if alt_choice.scene_id != d_log.scene_id:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Alternatif seçenek ('{alt_choice.id}') bu karar kaydının ait olduğu sahneye ('{d_log.scene_id}') ait değil."
+        )
 
     # Build scene lookup for readable labels
     scenes = db.query(Scene).all()

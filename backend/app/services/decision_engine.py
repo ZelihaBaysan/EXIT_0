@@ -50,9 +50,28 @@ class DecisionEngine:
             "zone_stability": getattr(session, "zone_stability", 80.0),
         }
 
-        # Handle NARRATIVE or empty choices
-        if method == "NARRATIVE" or not available_choices:
-            first_choice = available_choices[0] if available_choices else None
+        # Handle empty choices
+        if not available_choices:
+            return {
+                "scene_id": getattr(scene, "id", ""),
+                "method": method,
+                "model_confidence": model_confidence,
+                "recommended_choice_id": None,
+                "recommended_choice_label": "Uygulanabilir alternatif bulunamadı",
+                "ranking": [],
+                "explanation": {
+                    "summary": "Mevcut koşullar altında uygulanabilir bir alternatif bulunamadı.",
+                    "advantages": [],
+                    "disadvantages": ["Tüm seçenekler kilitli veya kısıtlanmış."],
+                    "criteria_weights": {},
+                },
+                "dynamic_notice": "DİKKAT: Mevcut oturum durumunda uygulanabilir seçenek bulunamadı.",
+                "details": None,
+            }
+
+        # Handle NARRATIVE
+        if method == "NARRATIVE":
+            first_choice = available_choices[0]
             rec_id = getattr(first_choice, "id", "")
             rec_label = getattr(first_choice, "label", "Devam Et")
             return {
@@ -78,22 +97,47 @@ class DecisionEngine:
             alt_list = []
             for ch in available_choices:
                 crit_obj = getattr(ch, "criteria", None)
-                if crit_obj is not None and not isinstance(crit_obj, dict):
-                    crit_dict = {
-                        "safety": getattr(crit_obj, "safety", 50.0),
-                        "information_gain": getattr(crit_obj, "information_gain", 50.0),
-                        "resource_preservation": getattr(crit_obj, "resource_preservation", 50.0),
-                        "group_cohesion": getattr(crit_obj, "group_cohesion", 50.0),
-                        "time_efficiency": getattr(crit_obj, "time_efficiency", 50.0),
-                        "threat_exposure": getattr(crit_obj, "threat_exposure", 50.0),
-                    }
-                elif isinstance(crit_obj, dict):
-                    crit_dict = crit_obj
+                if method == "FINAL_TOPSIS":
+                    if crit_obj is not None and not isinstance(crit_obj, dict):
+                        crit_dict = {
+                            "survival": getattr(crit_obj, "survival", getattr(crit_obj, "safety", 50.0)),
+                            "group_preservation": getattr(crit_obj, "group_preservation", getattr(crit_obj, "information_gain", 50.0)),
+                            "identity_certainty": getattr(crit_obj, "identity_certainty", getattr(crit_obj, "resource_preservation", 50.0)),
+                            "system_stability": getattr(crit_obj, "system_stability", getattr(crit_obj, "group_cohesion", 50.0)),
+                            "ethical_cost": getattr(crit_obj, "ethical_cost", getattr(crit_obj, "time_efficiency", 50.0)),
+                            "failure_risk": getattr(crit_obj, "failure_risk", getattr(crit_obj, "threat_exposure", 50.0)),
+                        }
+                    elif isinstance(crit_obj, dict):
+                        crit_dict = {
+                            "survival": crit_obj.get("survival", crit_obj.get("safety", 50.0)),
+                            "group_preservation": crit_obj.get("group_preservation", crit_obj.get("information_gain", 50.0)),
+                            "identity_certainty": crit_obj.get("identity_certainty", crit_obj.get("resource_preservation", 50.0)),
+                            "system_stability": crit_obj.get("system_stability", crit_obj.get("group_cohesion", 50.0)),
+                            "ethical_cost": crit_obj.get("ethical_cost", crit_obj.get("time_efficiency", 50.0)),
+                            "failure_risk": crit_obj.get("failure_risk", crit_obj.get("threat_exposure", 50.0)),
+                        }
+                    else:
+                        crit_dict = {
+                            "survival": 50.0, "group_preservation": 50.0, "identity_certainty": 50.0,
+                            "system_stability": 50.0, "ethical_cost": 50.0, "failure_risk": 50.0,
+                        }
                 else:
-                    crit_dict = {
-                        "safety": 50.0, "information_gain": 50.0, "resource_preservation": 50.0,
-                        "group_cohesion": 50.0, "time_efficiency": 50.0, "threat_exposure": 50.0,
-                    }
+                    if crit_obj is not None and not isinstance(crit_obj, dict):
+                        crit_dict = {
+                            "safety": getattr(crit_obj, "safety", 50.0),
+                            "information_gain": getattr(crit_obj, "information_gain", 50.0),
+                            "resource_preservation": getattr(crit_obj, "resource_preservation", 50.0),
+                            "group_cohesion": getattr(crit_obj, "group_cohesion", 50.0),
+                            "time_efficiency": getattr(crit_obj, "time_efficiency", 50.0),
+                            "threat_exposure": getattr(crit_obj, "threat_exposure", 50.0),
+                        }
+                    elif isinstance(crit_obj, dict):
+                        crit_dict = crit_obj
+                    else:
+                        crit_dict = {
+                            "safety": 50.0, "information_gain": 50.0, "resource_preservation": 50.0,
+                            "group_cohesion": 50.0, "time_efficiency": 50.0, "threat_exposure": 50.0,
+                        }
 
                 alt_list.append({
                     "id": getattr(ch, "id", ""),

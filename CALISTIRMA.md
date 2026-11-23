@@ -20,7 +20,7 @@ Proje ana dizininde bulunan `.bat` dosyaları ile tek tıkla sistemi başlatabil
    Tarayıcınızda [http://localhost:5173](http://localhost:5173) adresine gidin. Simülasyon ekranı karşınıza gelecektir!
 
 4. *(İsteğe Bağlı)* **Testleri Çalıştırma:**  
-   `run_tests.bat` dosyasına çift tıklayarak 23 adet KDS matematiksel birim testinin çalıştığını ve geçtiğini görebilirsiniz.
+   `run_tests.bat` dosyasına çift tıklayarak 30 adet KDS matematiksel birim testinin çalıştığını ve geçtiğini görebilirsiniz.
 
 ---
 

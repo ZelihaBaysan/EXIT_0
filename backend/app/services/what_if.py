@@ -19,6 +19,16 @@ def simulate_what_if(
     Returns:
         Dict containing actual vs counterfactual comparisons, stat deltas, and hypothetical downstream scene.
     """
+    # 0. Validate scene compatibility
+    d_scene = getattr(decision_log, "scene_id", None)
+    if d_scene is None and isinstance(decision_log, dict):
+        d_scene = decision_log.get("scene_id")
+    alt_scene = getattr(alternate_choice, "scene_id", None)
+    if alt_scene is None and isinstance(alternate_choice, dict):
+        alt_scene = alternate_choice.get("scene_id")
+    if d_scene and alt_scene and d_scene != alt_scene:
+        raise ValueError(f"Alternate choice '{getattr(alternate_choice, 'id', '')}' does not belong to scene '{d_scene}'.")
+
     # 1. Recover state_before
     raw_before = getattr(decision_log, "state_before_json", None)
     if raw_before is None and isinstance(decision_log, dict):

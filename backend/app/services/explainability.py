@@ -40,23 +40,31 @@ def generate_topsis_explanation(
         "group_cohesion": "Grup Bütünlüğü",
         "time_efficiency": "Zaman Verimliliği",
         "threat_exposure": "Tehdit Maruziyeti",
+        "survival": "Hayatta Kalma",
+        "group_preservation": "Grup Korunumu",
+        "identity_certainty": "Kimlik Kesinliği",
+        "system_stability": "Sistem Kararlılığı",
+        "ethical_cost": "Etik Maliyet",
+        "failure_risk": "Başarısızlık Riski",
     }
 
-    # Evaluate strong benefit points
-    for c_code in ["safety", "information_gain", "resource_preservation", "group_cohesion", "time_efficiency"]:
+    # Evaluate strong benefit and cost points dynamically
+    for c_code, c_type in criteria_types.items():
         val = crit.get(c_code, 50.0)
         w = weights.get(c_code, 0.15)
-        if val >= 75.0:
-            advantages.append(f"Çok yüksek {tr_names.get(c_code, c_code).lower()} (Skor: {val:.0f}, Ağırlık: {w:.2f})")
-        elif val >= 65.0 and w >= 0.15:
-            advantages.append(f"Kritik seviyede {tr_names.get(c_code, c_code).lower()} avantajı")
-
-    # Evaluate cost or low benefit points
-    threat_val = crit.get("threat_exposure", 50.0)
-    if threat_val >= 65.0:
-        disadvantages.append(f"Belirgin tehdit maruziyeti riski (Skor: {threat_val:.0f})")
-    elif threat_val <= 35.0:
-        advantages.append(f"Düşük doğrudan tehdit riski (Maruziyet: {threat_val:.0f})")
+        name = tr_names.get(c_code, c_code)
+        if c_type == "BENEFIT":
+            if val >= 75.0:
+                advantages.append(f"Çok yüksek {name.lower()} (Skor: {val:.0f}, Ağırlık: {w:.2f})")
+            elif val >= 65.0 and w >= 0.15:
+                advantages.append(f"Kritik seviyede {name.lower()} avantajı")
+            elif val < 40.0:
+                disadvantages.append(f"Düşük {name.lower()} skoru ({val:.0f})")
+        else:  # COST criterion
+            if val >= 65.0:
+                disadvantages.append(f"Belirgin {name.lower()} riski (Skor: {val:.0f})")
+            elif val <= 35.0:
+                advantages.append(f"Düşük {name.lower()} (Maliyet/Risk: {val:.0f})")
 
     time_val = crit.get("time_efficiency", 50.0)
     if time_val < 45.0:

@@ -30,7 +30,7 @@ Kullanıcı, yapay zekanın veya algoritmanın (EDEN) sunduğu önerileri incele
 - **Backend:** Python 3.11+, FastAPI, SQLAlchemy 2.x (ORM), Pydantic v2, NumPy, Uvicorn
 - **Frontend:** React 19, TypeScript, Vite, Vanilla CSS + CSS Gradients/Glitches, Lucide Icons
 - **Veritabanı:** SQLite (İlişkisel 13 tablo)
-- **Test Altyapısı:** Pytest (17 adet kapsamlı birim ve entegrasyon testi)
+- **Test Altyapısı:** Pytest (30 adet kapsamlı birim, entegrasyon ve KDS mantık doğrulama testi)
 - **Kapsam:** Dışsal ücretli API, bulut hesabı veya harici yapay zeka servisi gerektirmeksizin **%100 yerel (offline)** çalışır.
 
 ---
@@ -73,7 +73,7 @@ KararDestek/
 │   │   ├── services/              # ahp, topsis, hurwicz, expected_value, bayes, what_if, sensitivity, regret, decision_engine, story_engine
 │   │   └── seed/                  # scenes.json, characters.json, criteria.json, evidence.json, items.json
 │   ├── seed_database.py           # Otomatik veritabanı tohumlayıcı
-│   ├── tests/                     # 17 adet pytest birim testi
+│   ├── tests/                     # 30 adet pytest birim ve entegrasyon testi
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/

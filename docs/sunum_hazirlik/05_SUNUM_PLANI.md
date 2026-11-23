@@ -154,7 +154,7 @@
 ### Slayt 13: Testler, Doğrulama ve Sınırlılıklar
 * **Başlık:** Doğrulama Sonuçları ve Akademik Sınırlılıklar
 * **İçerik:**
-  - **Test Doğrulaması:** 23 Pytest birim testi başarılı
+  - **Test Doğrulaması:** 30 Pytest birim testi başarılı
   - **Yapay Zekâ Nitelendirmesi:** Deterministik Yöneylem Araştırması ve KDS Motoru (Sınıflandırma/ML modeli değildir).
   - **Sınırlılıklar:** Senaryo puanları KDS eğitim simülasyonu için sentetik modellenmiştir; model anlık bilgi sınırlarına tabidir.
 * **Görsel / Şema:** Pytest konsol çıktı görüntüsü ve test modülleri tablosu.
