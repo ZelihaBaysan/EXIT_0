@@ -1,0 +1,265 @@
+/* ====================================================
+   EXIT_0 Procedural CSS Atmospheric Environments
+   ==================================================== */
+
+.scene-environment {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  transition: all 0.8s ease-in-out;
+  pointer-events: none;
+}
+
+/* 1. Orientation Hall */
+.env-orientation {
+  background: radial-gradient(circle at 50% 20%, #1e2633 0%, #0d121a 60%, #06090e 100%);
+}
+.env-orientation::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20%;
+  width: 60%;
+  height: 50%;
+  background: conic-gradient(from 180deg at 50% 0%, rgba(245, 158, 11, 0.08) 0deg, transparent 60deg, transparent 300deg, rgba(245, 158, 11, 0.08) 360deg);
+  filter: blur(12px);
+}
+.env-orientation::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 35%;
+  background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.85) 100%),
+              repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255, 255, 255, 0.02) 40px, rgba(255, 255, 255, 0.02) 80px);
+}
+
+/* 2. Yellow School Corridor */
+.env-yellow-hall {
+  background: radial-gradient(circle at 50% 40%, #524716 0%, #2b250b 50%, #110e03 100%);
+}
+.env-yellow-hall::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 120px,
+    rgba(234, 179, 8, 0.05) 120px,
+    rgba(234, 179, 8, 0.05) 122px,
+    transparent 122px,
+    transparent 240px
+  );
+  opacity: 0.7;
+}
+.env-yellow-hall::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: linear-gradient(180deg, rgba(254, 240, 138, 0.15) 0%, transparent 100%);
+  filter: blur(4px);
+}
+
+/* 3. Triage Hospital Floor */
+.env-triage {
+  background: radial-gradient(circle at 50% 30%, #0d2830 0%, #08151c 55%, #03080b 100%);
+}
+.env-triage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(14, 165, 233, 0.03) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(14, 165, 233, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.env-triage::after {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #38bdf8 30%, #0ea5e9 70%, transparent 100%);
+  opacity: 0.35;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+}
+
+/* 4. Static City */
+.env-static-city {
+  background: radial-gradient(circle at 50% 10%, #262930 0%, #12141a 50%, #06070a 100%);
+}
+.env-static-city::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60%;
+  background: 
+    linear-gradient(180deg, transparent 0%, rgba(6, 7, 10, 0.9) 100%),
+    repeating-linear-gradient(90deg, #181b22 0px, #181b22 60px, transparent 60px, transparent 100px);
+  clip-path: polygon(0 40%, 15% 35%, 25% 60%, 40% 25%, 55% 55%, 70% 30%, 85% 65%, 100% 40%, 100% 100%, 0 100%);
+  opacity: 0.6;
+}
+.env-static-city::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20%;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 2px, transparent 2px, transparent 4px);
+}
+
+/* 5. Station 0 */
+.env-station {
+  background: radial-gradient(circle at 50% 60%, #1e1b18 0%, #0f0d0b 60%, #050403 100%);
+}
+.env-station::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40%;
+  background: repeating-linear-gradient(90deg, #2a241d 0px, #2a241d 4px, transparent 4px, transparent 30px);
+  border-top: 3px solid #eab308;
+  opacity: 0.5;
+}
+.env-station::after {
+  content: '';
+  position: absolute;
+  top: 30%;
+  left: 45%;
+  width: 10%;
+  height: 40%;
+  background: radial-gradient(ellipse at center, rgba(239, 68, 68, 0.15) 0%, transparent 70%);
+  filter: blur(10px);
+}
+
+/* 6. Empty Shopping Centre */
+.env-mall {
+  background: radial-gradient(circle at 50% 30%, #1f242d 0%, #11141c 55%, #080a0f 100%);
+}
+.env-mall::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.04) 0%, transparent 50%, rgba(56, 189, 248, 0.04) 100%);
+}
+.env-mall::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 20%;
+  right: 20%;
+  height: 45%;
+  background: linear-gradient(45deg, transparent 48%, rgba(255, 255, 255, 0.04) 50%, transparent 52%);
+  background-size: 40px 40px;
+}
+
+/* 7. False Assembly Area */
+.env-assembly {
+  background: radial-gradient(circle at 50% 50%, #142a1f 0%, #0b1711 55%, #040806 100%);
+}
+.env-assembly::before {
+  content: '';
+  position: absolute;
+  inset: 15%;
+  border: 1px dashed rgba(34, 197, 94, 0.15);
+  border-radius: 12px;
+}
+.env-assembly::after {
+  content: '';
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.12) 0%, transparent 70%);
+  filter: blur(8px);
+}
+
+/* 8. Maintenance Corridors */
+.env-maintenance {
+  background: radial-gradient(circle at 50% 50%, #271a10 0%, #140d07 60%, #060402 100%);
+}
+.env-maintenance::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 15%;
+  right: 15%;
+  background: repeating-linear-gradient(0deg, #3d2311 0px, #3d2311 12px, transparent 12px, transparent 36px);
+  opacity: 0.35;
+}
+.env-maintenance::after {
+  content: '';
+  position: absolute;
+  top: 40%;
+  left: 30%;
+  right: 30%;
+  height: 20%;
+  background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
+  filter: blur(14px);
+}
+
+/* 9. Archive of Routes */
+.env-archive {
+  background: radial-gradient(circle at 50% 40%, #151024 0%, #0b0714 60%, #030207 100%);
+}
+.env-archive::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: perspective(300px) rotateX(25deg);
+  background-image: 
+    linear-gradient(rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.env-archive::after {
+  content: '';
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 50%;
+  background: linear-gradient(180deg, transparent, #a855f7, transparent);
+  box-shadow: 0 0 20px #8b5cf6;
+}
+
+/* 10. Control Room 0 */
+.env-control-room {
+  background: radial-gradient(circle at 50% 30%, #09212b 0%, #051319 55%, #02070a 100%);
+}
+.env-control-room::before {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  border: 1px solid rgba(6, 182, 212, 0.2);
+  box-shadow: inset 0 0 30px rgba(6, 182, 212, 0.1), 0 0 40px rgba(6, 182, 212, 0.15);
+}
+.env-control-room::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 50% 80%, rgba(6, 182, 212, 0.15) 0%, transparent 60%);
+}

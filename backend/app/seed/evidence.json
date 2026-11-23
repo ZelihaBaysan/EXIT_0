@@ -1,0 +1,106 @@
+[
+  {
+    "id": "ev_conflicting_map",
+    "code": "conflicting_map",
+    "title": "Çelişkili Tahliye Şeması",
+    "description": "Duvardaki acil durum tahliye planında oklar ters yönleri gösteriyor ve 'EXIT 0' şablon dışı bir damga olarak eklenmiş.",
+    "likelihoods": {
+      "environmental_corruption": 0.50,
+      "residual_entity": 0.10,
+      "false_safe_zone": 0.30,
+      "participant_action": 0.05,
+      "instruction_system_error": 0.80
+    }
+  },
+  {
+    "id": "ev_duplicate_on_cctv",
+    "code": "duplicate_on_cctv",
+    "title": "CCTV Monitöründe 8. Katılımcı",
+    "description": "Güvenlik kamerasında grubun arkasından yürüyen ve gruptaki birinin kıyafetini giymiş fazladan bir silüet tespit edildi.",
+    "likelihoods": {
+      "environmental_corruption": 0.20,
+      "residual_entity": 0.85,
+      "false_safe_zone": 0.10,
+      "participant_action": 0.05,
+      "instruction_system_error": 0.15
+    }
+  },
+  {
+    "id": "ev_duplicate_visual",
+    "code": "duplicate_visual",
+    "title": "Koridordaki Görsel Yankı (Duplicate)",
+    "description": "Sarı koridorda Lara'nın kıyafetlerini giymiş, hareketsiz bekleyen ve ışık gidip geldikçe yaklaşan bir figür gözlemlendi.",
+    "likelihoods": {
+      "environmental_corruption": 0.30,
+      "residual_entity": 0.80,
+      "false_safe_zone": 0.15,
+      "participant_action": 0.05,
+      "instruction_system_error": 0.20
+    }
+  },
+  {
+    "id": "ev_looped_safe_zone",
+    "code": "looped_safe_zone",
+    "title": "Tekrarlanan Sığınak Döngüsü",
+    "description": "Sığınak kapısı açıldığında arkasında aynı odanın kopyası ve masada oturan aynı grubun ikinci bir versiyonu bulundu.",
+    "likelihoods": {
+      "environmental_corruption": 0.65,
+      "residual_entity": 0.20,
+      "false_safe_zone": 0.90,
+      "participant_action": 0.02,
+      "instruction_system_error": 0.25
+    }
+  },
+  {
+    "id": "ev_contradictory_announcement",
+    "code": "contradictory_announcement",
+    "title": "Çelişkili Sistem Anonsu",
+    "description": "Hoparlörden aynı anda hem 'Yerinizde kalın' hem de 'Alanı derhal tahliye edin' anonsları art arda yapıldı.",
+    "likelihoods": {
+      "environmental_corruption": 0.40,
+      "residual_entity": 0.10,
+      "false_safe_zone": 0.45,
+      "participant_action": 0.05,
+      "instruction_system_error": 0.85
+    }
+  },
+  {
+    "id": "ev_residual_future_statement",
+    "code": "residual_future_statement",
+    "title": "Duvar İçi Gelecek Bildirimi",
+    "description": "Havalandırma borularından gelen sesler, henüz seçilmemiş alternatif zaman çizgilerine ait olayları ve konuşmaları aktarıyor.",
+    "likelihoods": {
+      "environmental_corruption": 0.15,
+      "residual_entity": 0.90,
+      "false_safe_zone": 0.15,
+      "participant_action": 0.05,
+      "instruction_system_error": 0.10
+    }
+  },
+  {
+    "id": "ev_exit0_not_physical",
+    "code": "exit0_not_physical",
+    "title": "EXIT_0 Fiziksel Bir Çıkış Değildir",
+    "description": "İstasyon kontrol konsolu logunda bulundu: 'EXIT_0 IS NOT A PHYSICAL EXIT... SYSTEM TERMINATION PROTOCOL'.",
+    "likelihoods": {
+      "environmental_corruption": 0.30,
+      "residual_entity": 0.60,
+      "false_safe_zone": 0.40,
+      "participant_action": 0.10,
+      "instruction_system_error": 0.70
+    }
+  },
+  {
+    "id": "ev_protocol_zero",
+    "code": "protocol_zero",
+    "title": "Protokol Sıfır / Kullanıcı Bütünlüğü İlkesi",
+    "description": "Korunan AEGIS kuralı: 'Kimlik kesinliği eşik değerin altındayken insan kökenli hiçbir bilinç süreci kalıcı olarak sonlandırılamaz.'",
+    "likelihoods": {
+      "environmental_corruption": 0.10,
+      "residual_entity": 0.80,
+      "false_safe_zone": 0.20,
+      "participant_action": 0.05,
+      "instruction_system_error": 0.95
+    }
+  }
+]

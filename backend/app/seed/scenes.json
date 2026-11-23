@@ -1,0 +1,1720 @@
+[
+  {
+    "id": "orientation_00",
+    "chapter": 0,
+    "title": "Evacuation Drill 07",
+    "subtitle": "Oryantasyon Salonu // AEGIS Afet Simülasyonu",
+    "narrative": "Plastik sandalyeler, projeksiyonun vızıltısı, duvarda solmuş deprem güvenliği afişleri ve sebilin damlama sesi. Duvardaki saat 14:17'de donup kalmış. Yanında altı kişi daha var: Selin, Aras, Ece, Kerem, Deniz ve Lara. Projeksiyonda bir kadın sesi yankılanıyor: 'AEGIS Kentsel Kriz Eğitim Ortamına hoş geldiniz. Bugünkü simülasyon çoklu afet sonrası tahliye üzerine kuruludur. Katılımcıların amacı belirlenen acil çıkışa ulaşmaktır...' Video aniden donuyor. Ses takılıyor: 'Doğru karar... Doğru karar... Doğru karar...' Duvardaki harita çatlayıp siliniyor. Odanın güney duvarı tamamen yok olup yerini sonsuz sarı bir koridora bırakıyor. EDEN karar arayüzü gözünün önünde aktifleşiyor: 'HEDEF: ACİL ÇIKIŞ 0'ı BULUN.' Ancak orijinal tahliye planında yalnızca ÇIKIŞ 1, 2, 3 ve 4 var. ÇIKIŞ 0 diye bir şey yok.",
+    "speaker": "EDEN Sistem",
+    "zone": "Orientation Hall",
+    "background_key": "env-orientation",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 0,
+    "choices": [
+      {
+        "id": "orient_proceed",
+        "label": "Grubu topla ve sarı floresanlı koridora adım at.",
+        "description": "Simülasyon anomalisine karşı grubu bir arada tutarak ilerlemeyi başlat.",
+        "next_scene_id": "school_01",
+        "order_index": 0,
+        "criteria": {
+          "safety": 70,
+          "information_gain": 40,
+          "resource_preservation": 85,
+          "group_cohesion": 90,
+          "time_efficiency": 80,
+          "threat_exposure": 30
+        },
+        "effects": {
+          "stats": {"stress": 4, "information": 3},
+          "time_minutes": -3
+        },
+        "outcome_text": "Grup senin yönlendirmenle sandalyelerden kalkıp sarı koridora adım atıyor. Kapı arkalarından kapanıyor."
+      },
+      {
+        "id": "orient_inspect_room",
+        "label": "Oryantasyon odasındaki konsolu ve acil durum çantasını araştır.",
+        "description": "Hareket etmeden önce salonda bırakılmış ekipmanları topla.",
+        "next_scene_id": "school_01",
+        "order_index": 1,
+        "criteria": {
+          "safety": 80,
+          "information_gain": 80,
+          "resource_preservation": 95,
+          "group_cohesion": 70,
+          "time_efficiency": 40,
+          "threat_exposure": 20
+        },
+        "effects": {
+          "stats": {"information": 8, "resources": 15},
+          "time_minutes": -6,
+          "items_add": ["first_aid_kit", "flashlight"]
+        },
+        "outcome_text": "Öğretmen masasının altındaki acil durum çantasından bir ilk yardım kiti ve sağlam bir el feneri buluyorsun."
+      }
+    ]
+  },
+  {
+    "id": "school_01",
+    "chapter": 1,
+    "title": "Sarı Koridor ve Çelişkili Oklar",
+    "subtitle": "Bölüm 1: Yellow Hall",
+    "narrative": "Nemli halı kokusu ve kesintisiz sarı floresan cızırtısı. Koridor boyunca sıralanan tüm sınıfların kapısında aynı numara yazıyor: '2-B'. Tavandaki hoparlörden mekanik bir anons duyuluyor: 'Lütfen işaretli tahliye rotasını takip ediniz.' Fakat duvardaki acil çıkış okları sola, zemindeki reflektörlü şeritler sağa işaret ediyor; ilerideki yeşil EXIT levhası ise dümdüz ileriye yönlendiriyor.",
+    "speaker": "Aras",
+    "zone": "Yellow School Corridor",
+    "background_key": "env-yellow-hall",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 1,
+    "choices": [
+      {
+        "id": "school_follow_exit",
+        "label": "A: Işıklı EXIT tabelasını dümdüz takip et.",
+        "description": "En hızlı tahliye kuralını uygulayarak ana tabelayı izle.",
+        "next_scene_id": "school_bell_02",
+        "order_index": 0,
+        "criteria": {
+          "safety": 65,
+          "information_gain": 20,
+          "resource_preservation": 80,
+          "group_cohesion": 75,
+          "time_efficiency": 90,
+          "threat_exposure": 45
+        },
+        "effects": {
+          "stats": {"stress": 5, "information": 3, "group_cohesion": 3},
+          "time_minutes": -4
+        },
+        "outcome_text": "Grup hızla yeşil EXIT levhasına doğru yürüyor. Zaman tasarrufu sağladınız fakat harita hakkında yeni veri edinemediniz."
+      },
+      {
+        "id": "school_inspect_map",
+        "label": "B: Duvardaki yangın planını ve 2-B sınıfını incele.",
+        "description": "Zaman harcama pahasına şemaları analiz edip tutarsızlıkları belgele.",
+        "next_scene_id": "school_bell_02",
+        "order_index": 1,
+        "criteria": {
+          "safety": 55,
+          "information_gain": 95,
+          "resource_preservation": 75,
+          "group_cohesion": 70,
+          "time_efficiency": 45,
+          "threat_exposure": 40
+        },
+        "effects": {
+          "stats": {"stress": 4, "information": 15},
+          "time_minutes": -8,
+          "evidence_add": ["conflicting_map"],
+          "items_add": ["evacuation_map_fragment"]
+        },
+        "outcome_text": "Duvardaki şemayı söktüğünde altında elle karalanmış notlar buluyorsun: ÇIKIŞ 0'ın sahte bir yönlendirme olduğu belirtilmiş. Kanıt envantere eklendi."
+      },
+      {
+        "id": "school_maintenance_door",
+        "label": "C: Koridor kenarındaki teknik bakım kapısına gir.",
+        "description": "Şebeke borularının geçtiği dar servis yoluna yönel.",
+        "next_scene_id": "school_bell_02",
+        "order_index": 2,
+        "criteria": {
+          "safety": 50,
+          "information_gain": 75,
+          "resource_preservation": 90,
+          "group_cohesion": 60,
+          "time_efficiency": 60,
+          "threat_exposure": 55
+        },
+        "effects": {
+          "stats": {"health": -3, "stress": 6, "information": 10, "resources": 8},
+          "time_minutes": -6,
+          "items_add": ["flashlight"]
+        },
+        "outcome_text": "Dar teknik tünelde bir borudan çıkan sıcak buhar elini sıyırıyor ama elektrik panosunun arkasından ağır hizmet tipi bir fener alıyorsun."
+      },
+      {
+        "id": "school_split_group",
+        "label": "D: Grubu ikiye bölerek sol ve sağ rotaları eşzamanlı yokla.",
+        "description": "Hız kazanmak için Aras ve Selin'i farklı kollara gönder.",
+        "next_scene_id": "school_bell_02",
+        "order_index": 3,
+        "criteria": {
+          "safety": 30,
+          "information_gain": 85,
+          "resource_preservation": 60,
+          "group_cohesion": 20,
+          "time_efficiency": 85,
+          "threat_exposure": 70
+        },
+        "effects": {
+          "stats": {"stress": 8, "information": 8, "group_cohesion": -15},
+          "time_minutes": -3
+        },
+        "outcome_text": "Ayrılma kararı grupta panik yaratıyor. Koridorun köşesinde tekrar buluştuğunuzda herkes birbirine şüpheyle bakıyor."
+      }
+    ]
+  },
+  {
+    "id": "school_bell_02",
+    "chapter": 1,
+    "title": "Okul Zili ve Koridordaki Suret",
+    "subtitle": "Bölüm 1: Belirsizlik Altında Karar (Hurwicz)",
+    "narrative": "Bir sınıfın karatahtasında tebeşirle büyük harflerle yazılmış: 'ZİL ÇALDIĞINDA HAREKET ETME.' Tam o anda koridorun tavanından kulak tırmalayıcı bir okul zili çalmaya başlıyor. Floresanlar iki saniye söndükten sonra geri geliyor. Koridorun elli metre ilerisinde bir insan figürü duruyor. Üzerinde Lara'nın kıyafetleri var. Fakat gerçek Lara titreyerek hemen yanında, koluna yapışmış duruyor. Işıklar tekrar kırpıştığında suret yirmi metre daha yaklaşmış durumda.",
+    "speaker": "Lara",
+    "zone": "Yellow School Corridor",
+    "background_key": "env-yellow-hall",
+    "scene_type": "DECISION",
+    "decision_method": "HURWICZ",
+    "is_ending": false,
+    "order_hint": 2,
+    "choices": [
+      {
+        "id": "bell_freeze",
+        "label": "Hareketsiz kal (Tahtadaki kurala uy).",
+        "description": "Nefes almayı bile keserek zilin susmasını bekle.",
+        "next_scene_id": "school_stairs_03",
+        "order_index": 0,
+        "payoff_matrix_json": "{\"harmless_render_error\": 80, \"hostile_residual\": 90, \"spatial_static_shift\": 40}",
+        "effects": {
+          "stats": {"stress": 6, "information": 5},
+          "time_minutes": -4
+        },
+        "outcome_text": "Grup taş kesilmiş gibi bekliyor. Zil sustuğunda koridordaki figür bir piksel dalgası gibi dağılarak kayboluyor."
+      },
+      {
+        "id": "bell_keep_moving",
+        "label": "Harekete devam et ve merdivenlere doğru koş.",
+        "description": "Görsel yanılsamayı göz ardı ederek hızla uzaklaş.",
+        "next_scene_id": "school_stairs_03",
+        "order_index": 1,
+        "payoff_matrix_json": "{\"harmless_render_error\": 70, \"hostile_residual\": 30, \"spatial_static_shift\": 60}",
+        "effects": {
+          "stats": {"stress": 12, "energy": -8},
+          "time_minutes": -2
+        },
+        "outcome_text": "Koşarken koridordaki figürün yanından geçiyorsunuz; yüzünün yerinde statik bir televizyon paraziti var."
+      },
+      {
+        "id": "bell_hide",
+        "label": "En yakın sınıfa (2-B) sığın ve kapıyı sürgüle.",
+        "description": "Görüş alanından çıkarak koridorun yatışmasını bekle.",
+        "next_scene_id": "school_stairs_03",
+        "order_index": 2,
+        "payoff_matrix_json": "{\"harmless_render_error\": 60, \"hostile_residual\": 75, \"spatial_static_shift\": 50}",
+        "effects": {
+          "stats": {"stress": 3, "information": 8},
+          "time_minutes": -7
+        },
+        "outcome_text": "Sınıfta beklerken kapının altından geçen gölge durup dinliyor, ardından uzaklaşıyor."
+      },
+      {
+        "id": "bell_approach",
+        "label": "Figüre yaklaş ve durumu belgele.",
+        "description": "Anomalinin doğasını anlamak için yüksek risk alarak inceleme yap.",
+        "next_scene_id": "school_stairs_03",
+        "order_index": 3,
+        "payoff_matrix_json": "{\"harmless_render_error\": 85, \"hostile_residual\": 10, \"spatial_static_shift\": 70}",
+        "effects": {
+          "stats": {"stress": 15, "information": 20},
+          "time_minutes": -5,
+          "evidence_add": ["duplicate_visual"]
+        },
+        "outcome_text": "Figürün yanına yaklaştığında fısıldadığını duyuyorsun: 'O henüz çıkmadı.' Figür yok olurken kanıtı kaydediyorsun."
+      }
+    ]
+  },
+  {
+    "id": "school_stairs_03",
+    "chapter": 1,
+    "title": "İmkânsız Yangın Merdiveni",
+    "subtitle": "Bölüm 1: Kat Göstergeleri",
+    "narrative": "Koridorun sonundaki ağır çelik kapı bir yangın merdivenine açılıyor. Basamakların ortasındaki kat göstergeleri mantık sınırlarını zorluyor: '-1', '-2', '-3' ve hemen ardından '7'. Aras demir parmaklıklardan aşağı bakıyor: 'Aşağısı görünmüyor, sadece gri bir sis var. 7. kat kapısından ise dezenfektan ve tıbbi monitör sesleri geliyor.'",
+    "speaker": "Deniz",
+    "zone": "Yellow School Corridor",
+    "background_key": "env-yellow-hall",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 3,
+    "choices": [
+      {
+        "id": "stairs_floor_7",
+        "label": "7. Kat Kapısını aç ve içeri gir.",
+        "description": "Tıbbi monitör seslerinin geldiği kata yönel.",
+        "next_scene_id": "triage_01",
+        "order_index": 0,
+        "criteria": {
+          "safety": 75,
+          "information_gain": 70,
+          "resource_preservation": 70,
+          "group_cohesion": 80,
+          "time_efficiency": 75,
+          "threat_exposure": 35
+        },
+        "effects": {
+          "stats": {"stress": 2, "information": 5},
+          "time_minutes": -4
+        },
+        "outcome_text": "Kapıyı itiyorsunuz. Arkasında doğrudan florasan ışıklarıyla aydınlatılmış bir hastane katı beliriyor."
+      },
+      {
+        "id": "stairs_descend_neg",
+        "label": "Eksi katlara doğru inmeye çalış.",
+        "description": "Simülasyonun derin katmanlarını araştır.",
+        "next_scene_id": "triage_01",
+        "order_index": 1,
+        "criteria": {
+          "safety": 40,
+          "information_gain": 85,
+          "resource_preservation": 50,
+          "group_cohesion": 55,
+          "time_efficiency": 40,
+          "threat_exposure": 80
+        },
+        "effects": {
+          "stats": {"health": -8, "stress": 12, "information": 12},
+          "time_minutes": -8
+        },
+        "outcome_text": "Eksi basamaklar birden kendi üzerine katlanıyor. Bir boşluğa düşer gibi olup kendinizi yine 7. kat kapısının önünde buluyorsunuz."
+      }
+    ]
+  },
+  {
+    "id": "triage_01",
+    "chapter": 2,
+    "title": "Tiriyaj Katı ve Boş Yataklar",
+    "subtitle": "Bölüm 2: Triage Hospital Floor",
+    "narrative": "Bembeyaz soluk floresanlar, çekilmiş perdeler, tekerlekli sandalyeler ve kendi kendine ritim tutan EKG monitörleri. Ortada tek bir hasta ya da doktor yok. Danışma masasındaki yeşil fosforlu ekranda şu yazı yanıp sönüyor: 'MEVCUT HASTA SAYISI: 14'. Selin koridordaki ecza dolaplarını işaret ediyor: 'Burada acil durum malzemeleri olabilir, ancak güvenlik odasında binanın tam CCTV kayıtları bulunuyor.'",
+    "speaker": "Selin",
+    "zone": "Triage Hospital Floor",
+    "background_key": "env-triage",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 4,
+    "choices": [
+      {
+        "id": "triage_pharmacy",
+        "label": "A: Acil eczane ve pansuman odasını ara.",
+        "description": "Tıbbi sarf malzemelerini ve ilk yardım kitlerini topla.",
+        "next_scene_id": "triage_injury_03",
+        "order_index": 0,
+        "criteria": {
+          "safety": 80,
+          "information_gain": 35,
+          "resource_preservation": 95,
+          "group_cohesion": 75,
+          "time_efficiency": 60,
+          "threat_exposure": 30
+        },
+        "effects": {
+          "stats": {"resources": 20, "energy": 5},
+          "time_minutes": -6,
+          "items_add": ["first_aid_kit"]
+        },
+        "outcome_text": "Dolaplardan iki adet sağlam medikal kit ve ağrı kesici ampuller temin ediyorsunuz."
+      },
+      {
+        "id": "triage_security_cctv",
+        "label": "B: Güvenlik ve kamera kontrol merkezine gir.",
+        "description": "Kamera kayıtlarını incele ve bina yetki kartını ele geçir.",
+        "next_scene_id": "triage_cctv_02",
+        "order_index": 1,
+        "criteria": {
+          "safety": 60,
+          "information_gain": 95,
+          "resource_preservation": 60,
+          "group_cohesion": 70,
+          "time_efficiency": 50,
+          "threat_exposure": 45
+        },
+        "effects": {
+          "stats": {"information": 15, "stress": 4},
+          "time_minutes": -7,
+          "items_add": ["access_card"]
+        },
+        "outcome_text": "Güvenlik masasında Seviye 2 Güvenlik Kartı buluyorsun. CCTV monitörleri ise aniden parazitleniyor."
+      },
+      {
+        "id": "triage_elevator_rush",
+        "label": "C: Vakit kaybetmeden doğrudan ana asansör lobisine ilerle.",
+        "description": "Kaynak aramayı pas geçip zaman tasarrufu sağla.",
+        "next_scene_id": "triage_injury_03",
+        "order_index": 2,
+        "criteria": {
+          "safety": 55,
+          "information_gain": 20,
+          "resource_preservation": 70,
+          "group_cohesion": 65,
+          "time_efficiency": 95,
+          "threat_exposure": 50
+        },
+        "effects": {
+          "stats": {"stress": 3},
+          "time_minutes": -3
+        },
+        "outcome_text": "Hızla asansör holüne geçtiniz fakat ne tıbbi malzeme ne de kat planı edinebildiniz."
+      },
+      {
+        "id": "triage_rest_stabilize",
+        "label": "D: Bekleme salonunda durup grubu fiziksel olarak dinlendir.",
+        "description": "Stresi düşür ve grup moralini yükselt.",
+        "next_scene_id": "triage_injury_03",
+        "order_index": 3,
+        "criteria": {
+          "safety": 70,
+          "information_gain": 30,
+          "resource_preservation": 50,
+          "group_cohesion": 90,
+          "time_efficiency": 30,
+          "threat_exposure": 35
+        },
+        "effects": {
+          "stats": {"energy": 20, "stress": -10, "zone_stability": -6},
+          "time_minutes": -12
+        },
+        "outcome_text": "Grup biraz nefes alıyor ancak siz dinlenirken zemin hafifçe titriyor ve bölge kararlılığı azalıyor."
+      }
+    ]
+  },
+  {
+    "id": "triage_cctv_02",
+    "chapter": 2,
+    "title": "Hasta 15 ve Kamera Kaydı",
+    "subtitle": "Bölüm 2: Bayesian Tehdit Güncellemesi",
+    "narrative": "Güvenlik monitöründe 7. kat koridorunun canlı yayını açık. Gruptaki yedi kişinin koridorda yürüyüşünü izliyorsunuz. Ekran aniden bir kare atlıyor. Koridorda yedi değil, SEKİZ kişi yürüyor. En arkadaki gölge grubun adımlarını birebir taklit ediyor. Kaydı üç saniye geri sarıyorsunuz: yedi kişi. Ekran tekrar donuyor ve monitörün köşesindeki yazı güncelleniyor: 'MEVCUT HASTA SAYISI: 15'. Tavandaki hoparlörden soğuk bir anons geliyor: 'Yeni hasta kabul edildi.'",
+    "speaker": "Kerem",
+    "zone": "Triage Hospital Floor",
+    "background_key": "env-triage",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 5,
+    "choices": [
+      {
+        "id": "cctv_log_evidence",
+        "label": "Kamera kaydını EDEN belleğine aktar ve Bayesian tehdit modelini güncelle.",
+        "description": "8. varlığın verisini sisteme işleyerek artık bilinç hipotezini test et.",
+        "next_scene_id": "triage_injury_03",
+        "order_index": 0,
+        "criteria": {
+          "safety": 70,
+          "information_gain": 95,
+          "resource_preservation": 80,
+          "group_cohesion": 75,
+          "time_efficiency": 70,
+          "threat_exposure": 30
+        },
+        "effects": {
+          "stats": {"information": 15, "stress": 5},
+          "time_minutes": -4,
+          "evidence_add": ["duplicate_on_cctv"]
+        },
+        "outcome_text": "CCTV kaydı kanıt olarak kaydedildi. EDEN tehdit matrisinde 'Artık Varlık' (Residual Entity) olasılığı fırladı!"
+      },
+      {
+        "id": "cctv_smash_terminal",
+        "label": "Monitörlerin kablolarını sök ve odadan hemen ayrıl.",
+        "description": "Psikolojik baskıyı azaltmak için ekranları karart.",
+        "next_scene_id": "triage_injury_03",
+        "order_index": 1,
+        "criteria": {
+          "safety": 50,
+          "information_gain": 20,
+          "resource_preservation": 60,
+          "group_cohesion": 60,
+          "time_efficiency": 85,
+          "threat_exposure": 60
+        },
+        "effects": {
+          "stats": {"stress": 8},
+          "time_minutes": -2
+        },
+        "outcome_text": "Kabloları çekip hol çıkışına yöneliyorsunuz. Monitörler kapansa da hoparlördeki cızırtı devam ediyor."
+      }
+    ]
+  },
+  {
+    "id": "triage_injury_03",
+    "chapter": 2,
+    "title": "Aras'ın Bacağı ve Tıbbi Karar",
+    "subtitle": "Bölüm 2: Acil Durum Tiriyajı",
+    "narrative": "Yangın çıkışına doğru ilerlerken tavan panelinden düşen ağır bir metal boru Aras'ın bacağına çarpıyor. Aras acıyla yere yığılıyor. Selin diz çöküp inceliyor: 'Kırık yok ama derin bir doku ezilmesi ve kanama var. Bu şekilde hızlı yürüyemez. İlk yardım kitimiz varsa yarım saat içinde stabilize edebilirim; aksi halde hızımız yarı yarıya düşecek.'",
+    "speaker": "Selin",
+    "zone": "Triage Hospital Floor",
+    "background_key": "env-triage",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 6,
+    "choices": [
+      {
+        "id": "med_use_kit",
+        "label": "İlk yardım çantasını kullan ve Aras'ı tedavi et.",
+        "description": "Eldeki medikal kaynağı harcayarak Aras'ın hareket kabiliyetini geri kazandır.",
+        "next_scene_id": "triage_exit_04",
+        "order_index": 0,
+        "conditions_json": "{\"item_has\": \"first_aid_kit\"}",
+        "criteria": {
+          "safety": 85,
+          "information_gain": 40,
+          "resource_preservation": 30,
+          "group_cohesion": 95,
+          "time_efficiency": 50,
+          "threat_exposure": 25
+        },
+        "effects": {
+          "stats": {"group_cohesion": 10},
+          "time_minutes": -8,
+          "items_remove": ["first_aid_kit"],
+          "characters": {
+            "aras": {"health": 15, "trust": 15, "injured": false}
+          }
+        },
+        "outcome_text": "Selin profesyonelce turnike ve bandaj uyguluyor. Aras ayağa kalkıp sana teşekkür ediyor."
+      },
+      {
+        "id": "med_improvise",
+        "label": "Doğaçlama malzemelerle (çarşaf ve serum askısı) bacağı sar.",
+        "description": "İlk yardım kiti harcamadan geçici müdahale yap.",
+        "next_scene_id": "triage_exit_04",
+        "order_index": 1,
+        "criteria": {
+          "safety": 60,
+          "information_gain": 35,
+          "resource_preservation": 85,
+          "group_cohesion": 75,
+          "time_efficiency": 60,
+          "threat_exposure": 45
+        },
+        "effects": {
+          "stats": {"stress": 4},
+          "time_minutes": -6,
+          "characters": {
+            "aras": {"trust": 5, "injured": true}
+          }
+        },
+        "outcome_text": "Aras topallayarak da olsa yürüyebiliyor ancak her adımda zorlanıyor."
+      },
+      {
+        "id": "med_leave_behind",
+        "label": "Aras'ı güvenli bir odada bırakıp tahliyeyi sürdür.",
+        "description": "Zaman verimliliği ve grubun geri kalanı için faydacı karar al.",
+        "next_scene_id": "triage_exit_04",
+        "order_index": 2,
+        "criteria": {
+          "safety": 30,
+          "information_gain": 20,
+          "resource_preservation": 90,
+          "group_cohesion": 10,
+          "time_efficiency": 95,
+          "threat_exposure": 65
+        },
+        "effects": {
+          "stats": {"stress": 20, "group_cohesion": -30},
+          "time_minutes": -1,
+          "characters": {
+            "aras": {"separated": true, "trust": -40}
+          }
+        },
+        "outcome_text": "Selin ve Ece bu karara öfkeyle karşı çıkıyor. Aras sessizce kafasını sallayıp kapıyı arkasından kapatıyor."
+      }
+    ]
+  },
+  {
+    "id": "triage_exit_04",
+    "chapter": 2,
+    "title": "Hastane Çıkış Holü",
+    "subtitle": "Bölüm 2: Şehir Sınırına Geçiş",
+    "narrative": "Hastanenin otomatik acil servis kapıları açık. Dışarı adım attığınızda beklediğiniz sokak yok. Gökyüzü gri bir tavan gibi birkaç yüz metre yukarıda asılı duruyor. Binaların pencerelerinde ışık yok, bazı gökdelenlerin sadece ön cephesi var; arkası boş gri bir ızgara şeklinde boşluğa uzanıyor.",
+    "speaker": "Ece",
+    "zone": "Triage Hospital Floor",
+    "background_key": "env-triage",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 7,
+    "choices": [
+      {
+        "id": "triage_step_to_city",
+        "label": "Gri gökyüzünün altındaki Statik Şehir'e adım at.",
+        "description": "Bölge anomalilerini gözlemleyerek şehir merkezine yönel.",
+        "next_scene_id": "city_01",
+        "order_index": 0,
+        "criteria": {
+          "safety": 65,
+          "information_gain": 70,
+          "resource_preservation": 75,
+          "group_cohesion": 80,
+          "time_efficiency": 80,
+          "threat_exposure": 40
+        },
+        "effects": {
+          "stats": {"stress": 5, "zone_stability": -5},
+          "time_minutes": -4
+        },
+        "outcome_text": "Kaldırıma adım atıyorsunuz. Zemin hafifçe titreşiyor. Şehir simülasyonu aktif."
+      }
+    ]
+  },
+  {
+    "id": "city_01",
+    "chapter": 3,
+    "title": "Statik Şehir ve Çatallanan Yollar",
+    "subtitle": "Bölüm 3: Risk Altında Karar (Beklenen Değer / EV)",
+    "narrative": "Trafik ışıkları tellerde sallanıyor; hepsi aynı anda sarı yanıp sönüyor. Yol kenarındaki büyük bir dijital panoda şu yazıyor: 'EXIT_0 — 2.1 km (NOT: ROTA EKSİK VERİYLE OLUŞTURULDU)'. İlerideki cadde boyunca gri bir parazit dalgası binaların dokularını siliyor. Ece elindeki tabletle olasılıkları hesaplıyor: 'Önümüzde üç doğal durum var: Ya statik dalgası kararlı bir pencere bırakacak (%50), ya hızlı çökme yaşanacak (%30), ya da artık varlık etkileşimi rotayı saptıracak (%20).' Hangi güzergahı seçeceksin?",
+    "speaker": "Ece",
+    "zone": "Static City",
+    "background_key": "env-static-city",
+    "scene_type": "DECISION",
+    "decision_method": "EXPECTED_VALUE",
+    "is_ending": false,
+    "order_hint": 8,
+    "choices": [
+      {
+        "id": "city_follow_sign",
+        "label": "A: Tabeladaki resmi EXIT_0 rotasını takip et.",
+        "description": "Doğrudan ana cadde üzerinden işaretli güzergahı izle.",
+        "next_scene_id": "city_crossing_02",
+        "order_index": 0,
+        "state_probabilities_json": "{\"stable_window\": 0.50, \"rapid_static_collapse\": 0.30, \"residual_interference\": 0.20}",
+        "payoff_matrix_json": "{\"stable_window\": 85, \"rapid_static_collapse\": 25, \"residual_interference\": 45}",
+        "effects": {
+          "stats": {"stress": 6, "information": 8},
+          "time_minutes": -6
+        },
+        "outcome_text": "Ana cadde boyunca hızla ilerliyorsunuz. Tabela sizi bir metro istasyonu girişine yönlendiriyor."
+      },
+      {
+        "id": "city_comm_tower",
+        "label": "B: Acil iletişim kulesi üzerinden dolambaçlı rota çiz.",
+        "description": "Telsiz ve radar sinyallerini tarayarak güvenli sokaklardan git.",
+        "next_scene_id": "city_crossing_02",
+        "order_index": 1,
+        "state_probabilities_json": "{\"stable_window\": 0.50, \"rapid_static_collapse\": 0.30, \"residual_interference\": 0.20}",
+        "payoff_matrix_json": "{\"stable_window\": 65, \"rapid_static_collapse\": 70, \"residual_interference\": 60}",
+        "effects": {
+          "stats": {"information": 18, "resources": 5},
+          "time_minutes": -12,
+          "items_add": ["radio"]
+        },
+        "outcome_text": "Kuledeki vericiden çalışan bir acil durum telsizi alıyorsunuz. Telsizden sürekli mors alfabesine benzer tıkırtılar geliyor."
+      },
+      {
+        "id": "city_shelter_route",
+        "label": "C: İşaretli sığınak yönlendirmelerini takip et.",
+        "description": "Yer altı sığınak ağlarına doğru temkinli yaklaş.",
+        "next_scene_id": "city_crossing_02",
+        "order_index": 2,
+        "state_probabilities_json": "{\"stable_window\": 0.50, \"rapid_static_collapse\": 0.30, \"residual_interference\": 0.20}",
+        "payoff_matrix_json": "{\"stable_window\": 70, \"rapid_static_collapse\": 55, \"residual_interference\": 50}",
+        "effects": {
+          "stats": {"stress": 3, "energy": -5},
+          "time_minutes": -8
+        },
+        "outcome_text": "Sığınak levhaları sizi caddenin altındaki yaya tünellerine doğru çekiyor."
+      },
+      {
+        "id": "city_cross_intersection",
+        "label": "D: Parazitli kavşağı doğrudan kestirmeden geç.",
+        "description": "En yüksek risk ve en yüksek hız seçeneğini zorla.",
+        "next_scene_id": "city_crossing_02",
+        "order_index": 3,
+        "state_probabilities_json": "{\"stable_window\": 0.50, \"rapid_static_collapse\": 0.30, \"residual_interference\": 0.20}",
+        "payoff_matrix_json": "{\"stable_window\": 95, \"rapid_static_collapse\": 10, \"residual_interference\": 30}",
+        "effects": {
+          "stats": {"health": -10, "stress": 12},
+          "time_minutes": -2
+        },
+        "outcome_text": "Statik dalgası bacaklarınızı karıncalandırıyor. Can havliyle karşı kaldırıma ulaşıyorsunuz."
+      }
+    ]
+  },
+  {
+    "id": "city_crossing_02",
+    "chapter": 3,
+    "title": "Kaldırım Çökmesi ve Kurtarma",
+    "subtitle": "Bölüm 3: Anlık Risk Yönetimi",
+    "narrative": "Kavşağın bitiminde asfalt bir cam gibi çatırdıyor. Deniz'in bastığı kaldırım taşı altındaki gri boşluğa doğru kaymaya başlıyor. Deniz demir bir boruya tutunmuş sallanıyor. Çöküntünün derinliğinde binaların ters dönmüş yansımaları görünüyor.",
+    "speaker": "Deniz",
+    "zone": "Static City",
+    "background_key": "env-static-city",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 9,
+    "choices": [
+      {
+        "id": "cross_group_rescue",
+        "label": "Grupça insan zinciri oluşturup Deniz'i çekin.",
+        "description": "Birlikte hareket ederek güvenli şekilde kurtar.",
+        "next_scene_id": "station_01",
+        "order_index": 0,
+        "criteria": {
+          "safety": 75,
+          "information_gain": 40,
+          "resource_preservation": 80,
+          "group_cohesion": 95,
+          "time_efficiency": 60,
+          "threat_exposure": 40
+        },
+        "effects": {
+          "stats": {"energy": -10, "group_cohesion": 10},
+          "time_minutes": -5,
+          "characters": {
+            "deniz": {"trust": 20}
+          }
+        },
+        "outcome_text": "Aras ve Selin seninle birlikte eğilip Deniz'i yukarı çekiyor. Grup dayanışması morali yükseltiyor."
+      },
+      {
+        "id": "cross_quick_reach",
+        "label": "Tek başına öne atılıp elini uzat.",
+        "description": "Zaman kaybetmeden kendi sağlığını riske at.",
+        "next_scene_id": "station_01",
+        "order_index": 1,
+        "criteria": {
+          "safety": 50,
+          "information_gain": 30,
+          "resource_preservation": 85,
+          "group_cohesion": 80,
+          "time_efficiency": 85,
+          "threat_exposure": 60
+        },
+        "effects": {
+          "stats": {"health": -5, "stress": 8},
+          "time_minutes": -2
+        },
+        "outcome_text": "Kolundan yakalayıp çekiyorsun ama kenardaki sivri metal omzunu çiziyor."
+      }
+    ]
+  },
+  {
+    "id": "station_01",
+    "chapter": 4,
+    "title": "İstasyon 0",
+    "subtitle": "Bölüm 4: Station 0",
+    "narrative": "Yürüyen merdivenler yerin metrelerce altına iniyor. Perondaki mermer sütunlar üzerinde paslanmaz çelik levha: 'STATION 0'. Tavandaki dijital göstergede 'TREN VARIŞ: 02:14' yazıyor. Değer hiç değişmiyor. Tünelin derinliklerinden yaklaşan bir trenin ray gıcırtısı ve rüzgarı geliyor ama raylara bakıldığında tünel tamamen boş.",
+    "speaker": "Kerem",
+    "zone": "Station 0",
+    "background_key": "env-station",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 10,
+    "choices": [
+      {
+        "id": "station_search_control",
+        "label": "A: Kilitli peron amirliği / kontrol odasını ara.",
+        "description": "İstasyon bilgisayarından tren loglarını ve hat planını incele.",
+        "next_scene_id": "station_terminal_02",
+        "order_index": 0,
+        "criteria": {
+          "safety": 75,
+          "information_gain": 95,
+          "resource_preservation": 70,
+          "group_cohesion": 70,
+          "time_efficiency": 50,
+          "threat_exposure": 35
+        },
+        "effects": {
+          "stats": {"information": 15},
+          "time_minutes": -6
+        },
+        "outcome_text": "Kontrol odasının camlı kapısına yöneliyorsunuz."
+      },
+      {
+        "id": "station_service_tunnel",
+        "label": "B: Peronun sonundaki teknik servis tüneline gir.",
+        "description": "Raylara inmeden tünel kenarındaki emniyet yolunu kullan.",
+        "next_scene_id": "mall_01",
+        "order_index": 1,
+        "criteria": {
+          "safety": 60,
+          "information_gain": 60,
+          "resource_preservation": 80,
+          "group_cohesion": 65,
+          "time_efficiency": 75,
+          "threat_exposure": 55
+        },
+        "effects": {
+          "stats": {"stress": 6},
+          "time_minutes": -5,
+          "items_add": ["maintenance_key"]
+        },
+        "outcome_text": "Karanlık servis geçidinde duvardaki panodan Teknik Bakım Anahtarı buluyorsunuz."
+      },
+      {
+        "id": "station_walk_tracks",
+        "label": "C: Doğrudan raylara inip tünel içinde ilerle.",
+        "description": "Görünmez tren sesine rağmen en kestirme yolu seç.",
+        "next_scene_id": "mall_01",
+        "order_index": 2,
+        "criteria": {
+          "safety": 35,
+          "information_gain": 40,
+          "resource_preservation": 60,
+          "group_cohesion": 50,
+          "time_efficiency": 90,
+          "threat_exposure": 85
+        },
+        "effects": {
+          "stats": {"health": -10, "stress": 15},
+          "time_minutes": -3
+        },
+        "outcome_text": "Görünmez bir hava dalgası yanınızdan geçerken raylar zangırdıyor. Kıl payı tünel nişine sığınıyorsunuz."
+      },
+      {
+        "id": "station_wait_train",
+        "label": "D: Banklarda oturup trenin gelmesini bekle.",
+        "description": "Zaman göstergesine güvenerek pasif bekleme yap.",
+        "next_scene_id": "station_rush_03",
+        "order_index": 3,
+        "criteria": {
+          "safety": 45,
+          "information_gain": 20,
+          "resource_preservation": 75,
+          "group_cohesion": 60,
+          "time_efficiency": 20,
+          "threat_exposure": 70
+        },
+        "effects": {
+          "stats": {"stress": 10, "zone_stability": -10},
+          "time_minutes": -15
+        },
+        "outcome_text": "Saat 02:14'te takılı kalıyor. İstasyonun tavanındaki beton parçaları dökülmeye başlıyor."
+      }
+    ]
+  },
+  {
+    "id": "station_terminal_02",
+    "chapter": 4,
+    "title": "Kontrol Konsolu ve Kritik İtiraf",
+    "subtitle": "Bölüm 4: EXIT_0 Gerçeği",
+    "narrative": "Kontrol odasındaki yeşil monokrom CRT ekranda sistem terminali açık. Kerem klavyeye oturup hızla logları tarıyor. Bir metin dosyası açılıyor: 'AEGIS CRASH LOG — FILE: EXIT_0_DEF.LOG'. Ekranda şu satırlar okunuyor: 'EXIT_0 IS NOT A PHYSICAL EXIT... IT IS A SYSTEM TERMINATION PROTOCOL. ALL SIMULATED INSTANCES ARE QUARANTINED BEFORE RECONNECTION.'",
+    "speaker": "Kerem",
+    "zone": "Station 0",
+    "background_key": "env-station",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 11,
+    "choices": [
+      {
+        "id": "term_download_log",
+        "label": "Veri logunu EDEN'a kopyala ve kanıtı belgele.",
+        "description": "EXIT_0'ın fiziksel bir çıkış olmadığı gerçeğini kanıt havuzuna ekle.",
+        "next_scene_id": "mall_01",
+        "order_index": 0,
+        "criteria": {
+          "safety": 75,
+          "information_gain": 100,
+          "resource_preservation": 75,
+          "group_cohesion": 80,
+          "time_efficiency": 70,
+          "threat_exposure": 25
+        },
+        "effects": {
+          "stats": {"information": 25, "stress": 8},
+          "time_minutes": -5,
+          "evidence_add": ["exit0_not_physical"]
+        },
+        "outcome_text": "Kritik kanıt sisteme kaydedildi: 'EXIT_0 fiziksel bir çıkış kapısı değildir; bir simülasyon sonlandırma protokolüdür.'"
+      },
+      {
+        "id": "term_bypass_power",
+        "label": "Terminal güç ünitesini söküp yedek bataryayı al.",
+        "description": "Bilgi yerine fiziksel enerji kaynağını önceliklendir.",
+        "next_scene_id": "mall_01",
+        "order_index": 1,
+        "criteria": {
+          "safety": 70,
+          "information_gain": 40,
+          "resource_preservation": 95,
+          "group_cohesion": 65,
+          "time_efficiency": 60,
+          "threat_exposure": 35
+        },
+        "effects": {
+          "stats": {"resources": 15},
+          "time_minutes": -4,
+          "items_add": ["battery_pack"]
+        },
+        "outcome_text": "Konsolun altındaki ağır lityum bataryayı çantana atıyorsun."
+      }
+    ]
+  },
+  {
+    "id": "station_rush_03",
+    "chapter": 4,
+    "title": "Peron Çöküşü",
+    "subtitle": "Bölüm 4: Acil Kaçış",
+    "narrative": "İstasyonun tünellerinden gelen rüzgar bir siren sesine dönüşüyor. Rayların üzerindeki hava dalgalanıp statik bir duvara dönüşüyor. Peron çökerken yukarıya, eski bir AVM bağlantısına çıkan merdivenleri görüyorsunuz.",
+    "speaker": "Aras",
+    "zone": "Station 0",
+    "background_key": "env-station",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 12,
+    "choices": [
+      {
+        "id": "rush_up_stairs",
+        "label": "Grubu hızla yukarı merdivenlere yönlendir.",
+        "description": "Peron tamamen çökmeden AVM çıkışına koş.",
+        "next_scene_id": "mall_01",
+        "order_index": 0,
+        "criteria": {
+          "safety": 70,
+          "information_gain": 40,
+          "resource_preservation": 75,
+          "group_cohesion": 85,
+          "time_efficiency": 85,
+          "threat_exposure": 45
+        },
+        "effects": {
+          "stats": {"energy": -12, "stress": 6},
+          "time_minutes": -3
+        },
+        "outcome_text": "Nefes nefese merdivenleri tırmanıp parmaklıklı bir kepengin altından yuvarlanıyorsunuz."
+      }
+    ]
+  },
+  {
+    "id": "mall_01",
+    "chapter": 5,
+    "title": "Terk Edilmiş Alışveriş Merkezi",
+    "subtitle": "Bölüm 5: The Shopping Centre",
+    "narrative": "Geniş bir atrium, kendi kendine çalışan yürüyen merdivenler, vitrinlerde yüzsüz cansız mankenler ve hoparlörden çalan boğuk bir asansör müziği. Aniden müzik kesiliyor. Bir kadın anonsu: 'Bulunduğunuz yerde kalınız. Yardım ekipleri yönlendirilmiştir.' Hemen iki saniye sonra aynı sesten ikinci bir anons: 'Bulunduğunuz alanı derhal terk ediniz. Yapısal çökme başlamıştır.' EDEN ekranında kırmızı uyarı beliriyor: 'CONFLICTING INSTRUCTIONS DETECTED (Çelişkili Tahliye Direktifleri)'.",
+    "speaker": "EDEN Sistem",
+    "zone": "Empty Shopping Centre",
+    "background_key": "env-mall",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 13,
+    "choices": [
+      {
+        "id": "mall_verify_security",
+        "label": "A: AVM güvenlik merkezine gidip anonsların kaynağını doğrula.",
+        "description": "Zaman harcayarak bilgi güvenilirliğini teyit et.",
+        "next_scene_id": "mall_mannequin_02",
+        "order_index": 0,
+        "criteria": {
+          "safety": 70,
+          "information_gain": 95,
+          "resource_preservation": 70,
+          "group_cohesion": 75,
+          "time_efficiency": 45,
+          "threat_exposure": 35
+        },
+        "effects": {
+          "stats": {"information": 15, "stress": 4},
+          "time_minutes": -8,
+          "evidence_add": ["contradictory_announcement"]
+        },
+        "outcome_text": "Güvenlik merkezindeki teyp cihazında iki anonsun da bant kaydı olarak döngüye sokulduğunu keşfediyorsunuz."
+      },
+      {
+        "id": "mall_follow_evac",
+        "label": "B: İkinci anonsa uyup yangın merdivenlerine koş.",
+        "description": "En kötü durum senaryosunu varsayarak hızla tahliye ol.",
+        "next_scene_id": "mall_resource_03",
+        "order_index": 1,
+        "criteria": {
+          "safety": 60,
+          "information_gain": 30,
+          "resource_preservation": 75,
+          "group_cohesion": 70,
+          "time_efficiency": 90,
+          "threat_exposure": 50
+        },
+        "effects": {
+          "stats": {"stress": 6},
+          "time_minutes": -4
+        },
+        "outcome_text": "Yangın merdivenlerine yöneliyorsunuz. Arkadan gelen gıcırtılar kararın aciliyetini doğruluyor."
+      },
+      {
+        "id": "mall_employee_corridor",
+        "label": "C: Mağazaların arkasındaki personel koridorunu kullan.",
+        "description": "Halka açık alanlardan kaçınarak servis holünden sız.",
+        "next_scene_id": "mall_resource_03",
+        "order_index": 2,
+        "criteria": {
+          "safety": 65,
+          "information_gain": 70,
+          "resource_preservation": 85,
+          "group_cohesion": 65,
+          "time_efficiency": 65,
+          "threat_exposure": 40
+        },
+        "effects": {
+          "stats": {"resources": 10, "stress": 3},
+          "time_minutes": -6
+        },
+        "outcome_text": "Personel koridorunda kilitli olmayan bir erzak dolabından enerji barları buluyorsunuz."
+      }
+    ]
+  },
+  {
+    "id": "mall_mannequin_02",
+    "chapter": 5,
+    "title": "Mankenler ve Katılımcı Kimliği",
+    "subtitle": "Bölüm 5: Belirsizlik Altında Karar (Hurwicz)",
+    "narrative": "Yürüyen merdivenin başında bir vitrin mankeni duruyor. Üzerinde Selin'in ceketi var. Biraz ileride başka bir manken Lara'nın yüz hatlarını taşıyor. Ortadaki danışma ekranında büyük harflerle bir bildirim parlıyor: 'BULUNAN KATILIMCI: [SUBJECT 07 - SEN]'. Ekranın hemen altında yerde bir çanta ve kamera kayıt cihazı duruyor. Mankenler nefes alıyormuş gibi hafifçe inip kalkıyor.",
+    "speaker": "Lara",
+    "zone": "Empty Shopping Centre",
+    "background_key": "env-mall",
+    "scene_type": "DECISION",
+    "decision_method": "HURWICZ",
+    "is_ending": false,
+    "order_hint": 14,
+    "choices": [
+      {
+        "id": "mannequin_approach",
+        "label": "Yaklaş ve yerdeki çantayı/kamera cihazını al.",
+        "description": "Yüksek risk ve getiri potansiyelini test et.",
+        "next_scene_id": "mall_resource_03",
+        "order_index": 0,
+        "payoff_matrix_json": "{\"harmless_render_error\": 90, \"hostile_residual\": 20, \"spatial_static_shift\": 65}",
+        "effects": {
+          "stats": {"information": 15, "resources": 10, "stress": 8},
+          "time_minutes": -4
+        },
+        "outcome_text": "Çantayı hızla kapıyorsun. Mankenin başı sana doğru dönüyor ama hareket etmiyor."
+      },
+      {
+        "id": "mannequin_observe",
+        "label": "Mesafeni koruyup mankenleri uzaktan izle.",
+        "description": "Dengeli bir temkinlilik sergile.",
+        "next_scene_id": "mall_resource_03",
+        "order_index": 1,
+        "payoff_matrix_json": "{\"harmless_render_error\": 65, \"hostile_residual\": 70, \"spatial_static_shift\": 55}",
+        "effects": {
+          "stats": {"stress": 2, "information": 8},
+          "time_minutes": -5
+        },
+        "outcome_text": "Uzaktan not alıyorsun: Mankenlerin giysileri gruptaki kişilerin simülasyona giriş anındaki kıyafetleriyle birebir aynı."
+      },
+      {
+        "id": "mannequin_retreat",
+        "label": "Geri çekil ve mankenlerin bulunduğu reyonu tamamen baypas et.",
+        "description": "Kötümser/ihtiyatlı tutumla tehlike bölgesini terk et.",
+        "next_scene_id": "mall_resource_03",
+        "order_index": 2,
+        "payoff_matrix_json": "{\"harmless_render_error\": 50, \"hostile_residual\": 85, \"spatial_static_shift\": 45}",
+        "effects": {
+          "stats": {"stress": -2},
+          "time_minutes": -3
+        },
+        "outcome_text": "Reyondan hızla uzaklaşıyorsunuz. Güvenlik sağlandı fakat veri toplanamadı."
+      }
+    ]
+  },
+  {
+    "id": "mall_resource_03",
+    "chapter": 5,
+    "title": "Kaynak Dağıtımı ve Düşen Stabilite",
+    "subtitle": "Bölüm 5: Çok Kriterli Kaynak Tahsisi",
+    "narrative": "AVM'nin bodrum katında bir kavşağa ulaşıyorsunuz. Sol tarafta bir tıbbi kiosk, sağ tarafta bir batarya şarj istasyonu, ileride ise yangın sığınağına inen kapı var. Ancak zemin alarm veriyor; Statik dalgası AVM'nin üst katlarını yutmaya başladı. Hepsini toplamaya zamanınız yok. Yalnızca bir noktaya odaklanabilirsiniz.",
+    "speaker": "Aras",
+    "zone": "Empty Shopping Centre",
+    "background_key": "env-mall",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 15,
+    "choices": [
+      {
+        "id": "alloc_medical",
+        "label": "Tıbbi kiosku yağmala (Sağlık ve ilk yardım önceliği).",
+        "description": "Grup yaralanmalarına karşı tıbbi kaynak topla.",
+        "next_scene_id": "assembly_01",
+        "order_index": 0,
+        "criteria": {
+          "safety": 85,
+          "information_gain": 30,
+          "resource_preservation": 90,
+          "group_cohesion": 80,
+          "time_efficiency": 60,
+          "threat_exposure": 35
+        },
+        "effects": {
+          "stats": {"health": 10, "resources": 15},
+          "time_minutes": -5,
+          "items_add": ["first_aid_kit"]
+        },
+        "outcome_text": "Kiosktan acil ilaç ve ilk yardım kitleri alıyorsunuz."
+      },
+      {
+        "id": "alloc_battery",
+        "label": "Batarya istasyonundan yüksek kapasiteli güç hücresi al.",
+        "description": "İlerideki elektronik terminalleri açmak için enerji stoğu yap.",
+        "next_scene_id": "assembly_01",
+        "order_index": 1,
+        "criteria": {
+          "safety": 65,
+          "information_gain": 60,
+          "resource_preservation": 95,
+          "group_cohesion": 70,
+          "time_efficiency": 65,
+          "threat_exposure": 40
+        },
+        "effects": {
+          "stats": {"resources": 20},
+          "time_minutes": -4,
+          "items_add": ["battery_pack"]
+        },
+        "outcome_text": "Yedek bataryayı çantana yüklüyorsun."
+      },
+      {
+        "id": "alloc_rush_bunker",
+        "label": "Hiçbir şey toplamadan doğrudan sığınağa koş.",
+        "description": "Kaynakları feda edip çökmeden önce sığınağa sığın.",
+        "next_scene_id": "assembly_01",
+        "order_index": 2,
+        "criteria": {
+          "safety": 55,
+          "information_gain": 20,
+          "resource_preservation": 40,
+          "group_cohesion": 75,
+          "time_efficiency": 95,
+          "threat_exposure": 30
+        },
+        "effects": {
+          "stats": {"zone_stability": -2},
+          "time_minutes": -2
+        },
+        "outcome_text": "Çöken tavanın altından son anda sığınağın ağır çelik kapısından içeri dalıyorsunuz."
+      }
+    ]
+  },
+  {
+    "id": "assembly_01",
+    "chapter": 6,
+    "title": "Güvenli Toplanma Alanı 04",
+    "subtitle": "Bölüm 6: False Assembly Area",
+    "narrative": "Ağır çelik kapı arkalarından kapanıyor. Karşılaştığınız ortam şaşırtıcı derecede temiz, aydınlık ve huzurlu. Duvarlarda yeşil tabelalar: 'GÜVENLİ TOPLANMA ALANI 04'. Masalarda konserve erzaklar, şişe suları, temiz battaniyeler var. Statik gürültüsü tamamen kesilmiş. EDEN arayüzü ilk kez bu alternatifi en yüksek uygunluk puanıyla (0.84) öneriyor: 'Bu alanda kalınız ve simülasyonun kendini stabilize etmesini bekleyiniz.' Grup sandalyelere oturup dinlenmeye başlıyor.",
+    "speaker": "EDEN Sistem",
+    "zone": "False Assembly Area",
+    "background_key": "env-assembly",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 16,
+    "choices": [
+      {
+        "id": "assembly_rest_now",
+        "label": "EDEN'ın önerisine uy: Masada dinlen ve erzak tüket.",
+        "description": "Alandaki güvenliğe güvenerek enerjini topla.",
+        "next_scene_id": "assembly_02",
+        "order_index": 0,
+        "criteria": {
+          "safety": 85,
+          "information_gain": 20,
+          "resource_preservation": 90,
+          "group_cohesion": 85,
+          "time_efficiency": 40,
+          "threat_exposure": 20
+        },
+        "effects": {
+          "stats": {"energy": 20, "stress": -10, "resources": 15},
+          "time_minutes": -10
+        },
+        "outcome_text": "Erzakları tüketip soluklanıyorsunuz. Ancak Deniz odadaki saatleri izliyor."
+      },
+      {
+        "id": "assembly_inspect_clocks",
+        "label": "Şüpheci yaklaş: Deniz ile birlikte duvarları ve kapıları incele.",
+        "description": "Bu kadar steril bir ortamın tutarsızlıklarını ara.",
+        "next_scene_id": "assembly_02",
+        "order_index": 1,
+        "criteria": {
+          "safety": 70,
+          "information_gain": 90,
+          "resource_preservation": 75,
+          "group_cohesion": 75,
+          "time_efficiency": 60,
+          "threat_exposure": 35
+        },
+        "effects": {
+          "stats": {"information": 12},
+          "time_minutes": -5
+        },
+        "outcome_text": "Odadaki dört ayrı analog saatin dördünün de 14:17'de donduğunu fark ediyorsunuz."
+      }
+    ]
+  },
+  {
+    "id": "assembly_02",
+    "chapter": 6,
+    "title": "Tekrarlanan Sığınak ve İptal Edilen Öneri",
+    "subtitle": "Bölüm 6: KDS Dinamik Güncelleme (SHOWCASE MOMENT)",
+    "narrative": "Deniz fısıldıyor: 'Bütün saatler 14:17. Tıpkı oryantasyon odası gibi.' Aras sığınağın arka kapısını aralıyor. Kapının ardında yeni bir koridor ya da çıkış yok. Kapının arkasında AYNISI BİR SIĞINAK ODASI DAHA VAR. Masada oturan altı kişi daha görünüyor; yüzleri, duruşları sizinkilerle aynı. Birbirinize bakıyorsunuz. EDEN ekranı ani bir arıza ile yanıp sönüyor:\n\n[DİKKAT: YENİ KANIT KEŞFEDİLDİ: looped_safe_zone]\n[TEHDİT MODELİ GÜNCELLENDİ: Sahte Sığınak %90]\n[PREVIOUS RECOMMENDATION INVALIDATED]\n\n'GÜVENLİK VARSAYIMI ÇÖKMÜŞTÜR. BU ALAN GERÇEK BİR SIĞINAK DEĞİL, KAPALI BİR SİMÜLASYON DÖNGÜSÜDÜR. ALANI DERHAL TAHLİYE EDİNİZ.'",
+    "speaker": "EDEN Sistem",
+    "zone": "False Assembly Area",
+    "background_key": "env-assembly",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 17,
+    "choices": [
+      {
+        "id": "loop_force_hatch",
+        "label": "A: Tavandaki teknik bakım havalandırma kapağını zorla.",
+        "description": "Döngüden çıkmak için mimari dışı boru hattına tırman.",
+        "next_scene_id": "maintenance_01",
+        "order_index": 0,
+        "criteria": {
+          "safety": 75,
+          "information_gain": 85,
+          "resource_preservation": 70,
+          "group_cohesion": 80,
+          "time_efficiency": 75,
+          "threat_exposure": 40
+        },
+        "effects": {
+          "stats": {"information": 15, "stress": 8},
+          "time_minutes": -6,
+          "evidence_add": ["looped_safe_zone"]
+        },
+        "outcome_text": "Bakım kapağını açıp yukarı tırmanıyorsunuz.looped_safe_zone kanıtı kaydedildi; EDEN önceki önerisini resmen iptal etti!"
+      },
+      {
+        "id": "loop_confront_duplicates",
+        "label": "B: Yan odadaki kopyalarla iletişime geçmeye çalış.",
+        "description": "Döngünün diğer tarafındaki figürleri sorgula.",
+        "next_scene_id": "maintenance_01",
+        "order_index": 1,
+        "criteria": {
+          "safety": 45,
+          "information_gain": 95,
+          "resource_preservation": 60,
+          "group_cohesion": 55,
+          "time_efficiency": 40,
+          "threat_exposure": 75
+        },
+        "effects": {
+          "stats": {"stress": 18, "information": 20},
+          "time_minutes": -8,
+          "evidence_add": ["looped_safe_zone"]
+        },
+        "outcome_text": "Diğer odadaki suret senin sesinle konuşuyor: 'Siz bizim önceki döngümüzsünüz.' Panikle havalandırmaya kaçıyorsunuz."
+      },
+      {
+        "id": "loop_stay_refuse",
+        "label": "C: Uyarıyı görmezden gel ve sığınakta beklemeye devam et.",
+        "description": "EDEN'ın güncellenen tahliye tavsiyesini reddet.",
+        "next_scene_id": "maintenance_01",
+        "order_index": 2,
+        "criteria": {
+          "safety": 30,
+          "information_gain": 15,
+          "resource_preservation": 85,
+          "group_cohesion": 50,
+          "time_efficiency": 10,
+          "threat_exposure": 90
+        },
+        "effects": {
+          "stats": {"zone_stability": -20, "stress": 15},
+          "time_minutes": -15,
+          "evidence_add": ["looped_safe_zone"]
+        },
+        "outcome_text": "Oda duvarları iç içe geçmeye başlıyor. Tavan çökerken zor bela bakım kanalına fırlıyorsunuz."
+      }
+    ]
+  },
+  {
+    "id": "maintenance_01",
+    "chapter": 7,
+    "title": "Duvarlardaki Sesler ve Artıklar",
+    "subtitle": "Bölüm 7: The People in the Walls",
+    "narrative": "Sarıya çalan paslı borular, yoğun nem kokusu ve havalandırma pervanelerinin ritmik uğultusu. Boruların içinden insan sesleri yankılanıyor. Selin'in sesi: 'Kapıyı açma...' Aras'ın sesi: 'Onları bırak, vaktimiz kalmadı...' Ve kendi sesin: 'EDEN'a asla güvenme, o seni bir parametre olarak görüyor.' Deniz borulardaki frekansları dinliyor: 'Bunlar hayalet değil. AEGIS simülasyonu çalıştırırken seçilmeyen karar dallarını hesaplar. Normalde bu dallar silinir. Sistem çökünce silinemeyen simülasyon parçaları — ARTIKLAR (Residuals) — duvarlarda sıkışıp kalmış.'",
+    "speaker": "Deniz",
+    "zone": "Maintenance Corridors",
+    "background_key": "env-maintenance",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 18,
+    "choices": [
+      {
+        "id": "maint_trace_frequency",
+        "label": "A: Kendi sesinin geldiği ana servis terminaline yönel.",
+        "description": "Artık sinyalin merkezindeki konsolu araştır.",
+        "next_scene_id": "maintenance_residual_02",
+        "order_index": 0,
+        "criteria": {
+          "safety": 70,
+          "information_gain": 95,
+          "resource_preservation": 70,
+          "group_cohesion": 75,
+          "time_efficiency": 60,
+          "threat_exposure": 40
+        },
+        "effects": {
+          "stats": {"information": 15, "stress": 4},
+          "time_minutes": -6
+        },
+        "outcome_text": "Sesin kaynağı olan paslı bir bakım konsoluna ulaşıyorsunuz."
+      },
+      {
+        "id": "maint_ignore_voices",
+        "label": "B: Sesleri yok say ve pusula/hava akımını izle.",
+        "description": "Psikolojik yanılsamalara kapılmadan fiziksel çıkışı ara.",
+        "next_scene_id": "archive_01",
+        "order_index": 1,
+        "criteria": {
+          "safety": 75,
+          "information_gain": 30,
+          "resource_preservation": 80,
+          "group_cohesion": 80,
+          "time_efficiency": 85,
+          "threat_exposure": 35
+        },
+        "effects": {
+          "stats": {"stress": -4},
+          "time_minutes": -5
+        },
+        "outcome_text": "Seslere kulak tıkıyorsunuz. Boruların bittiği yerde siyah bir çelik kapı beliriyor."
+      }
+    ]
+  },
+  {
+    "id": "maintenance_residual_02",
+    "chapter": 7,
+    "title": "Artık Sinyal ile Yüzleşme",
+    "subtitle": "Bölüm 7: Gelecek Bildirimi Kanıtı",
+    "narrative": "Konsol ekranında parazitli bir ses dalgası hareket ediyor. Ses doğrudan senin ses tonunla konuşuyor: 'Arşiv odasında bir karar vereceksin. Bizi silmeye çalışacaklar. Unutma: Protokol Sıfır sadece kimlik kesinliği düştüğünde geçerli olur.' Ece şaşkınlıkla ekrana bakıyor: 'Bu kayıt daha önce hiç yaşamadığımız bir sahneyi tarif ediyor. Başka bir simülasyon dalından sızmış olmalı.'",
+    "speaker": "Ece",
+    "zone": "Maintenance Corridors",
+    "background_key": "env-maintenance",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 19,
+    "choices": [
+      {
+        "id": "resid_cross_check",
+        "label": "A: Konsol loglarını çapraz kontrol et ve Protokol Sıfır'ı kaydet.",
+        "description": "Zaman harcayarak artık sinyalin teknik geçerliliğini onayla.",
+        "next_scene_id": "archive_01",
+        "order_index": 0,
+        "criteria": {
+          "safety": 70,
+          "information_gain": 100,
+          "resource_preservation": 70,
+          "group_cohesion": 80,
+          "time_efficiency": 50,
+          "threat_exposure": 35
+        },
+        "effects": {
+          "stats": {"information": 20},
+          "time_minutes": -6,
+          "evidence_add": ["residual_future_statement"],
+          "flags_set": {"residual_protocol_understood": "true"}
+        },
+        "outcome_text": "Kanıt kaydedildi: residual_future_statement. Artık bilinç protokolü anlaşıldı (residual_protocol_understood = true)."
+      },
+      {
+        "id": "resid_smash_drive",
+        "label": "B: Konsolu devre dışı bırak ve kapıya yönel.",
+        "description": "Bilinç kirlenmesini önlemek için terminali kapat.",
+        "next_scene_id": "archive_01",
+        "order_index": 1,
+        "criteria": {
+          "safety": 60,
+          "information_gain": 30,
+          "resource_preservation": 75,
+          "group_cohesion": 70,
+          "time_efficiency": 80,
+          "threat_exposure": 50
+        },
+        "effects": {
+          "stats": {"stress": 5},
+          "time_minutes": -3
+        },
+        "outcome_text": "Terminali kapatıp koridorun ucundaki '0' numaralı siyah kapıya yürüyorsunuz."
+      }
+    ]
+  },
+  {
+    "id": "archive_01",
+    "chapter": 8,
+    "title": "Rotalar Arşivi",
+    "subtitle": "Bölüm 8: Archive of Routes (WHAT-IF & REGRET ANALİZİ)",
+    "narrative": "Siyah kapı üzerinde sadece '0' yazıyor. Kapıyı ittiğinizde yerçekimi algısı hafifçe bükülüyor. Karanlığın içinde sonsuzluğa uzanan ekran sütunları var. Her ekranda senin simülasyon boyunca aldığın BİR KARAR oynatılıyor. Bazı ekranlarda ise seçmediğin alternatifler oynatılıyor: Aras'ı arkada bıraktığın sahnede Aras'ın tek başına bir kapıyı kırmaya çalıştığı görülüyor; okulda farklı kapıyı seçtiğin ekranda grubun bambaşka bir odaya çıktığı izleniyor. EDEN ekranı açılıyor: 'WHAT-IF KARŞI-OLGUSAL ANALİZ VE PİŞMANLIK (REGRET) MODÜLÜ AKTİF EDİLDİ.' Geçmiş kararlarını simüle edebilirsin.",
+    "speaker": "EDEN Sistem",
+    "zone": "Archive of Routes",
+    "background_key": "env-archive",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 20,
+    "choices": [
+      {
+        "id": "arch_explore_protocol",
+        "label": "A: Arşivin çekirdek sunucusunu ara ve Protokol Sıfır kurallarını çöz.",
+        "description": "Yüksek bilgi gereksinimi: AEGIS kullanıcı bütünlüğü kuralını ele geçir.",
+        "next_scene_id": "archive_protocol_02",
+        "order_index": 0,
+        "criteria": {
+          "safety": 75,
+          "information_gain": 95,
+          "resource_preservation": 75,
+          "group_cohesion": 80,
+          "time_efficiency": 60,
+          "threat_exposure": 35
+        },
+        "effects": {
+          "stats": {"information": 15},
+          "time_minutes": -5,
+          "flags_set": {"archive_accessed": "true"}
+        },
+        "outcome_text": "Arşivin ana sunucu konsoluna erişiyorsunuz."
+      },
+      {
+        "id": "arch_inspect_history",
+        "label": "B: Ekranlardaki pişmanlık analizlerini incele ve Kontrol Odasına geç.",
+        "description": "Geçmiş karar sapmalarını gözden geçirerek ana merkeze ilerle.",
+        "next_scene_id": "archive_regret_03",
+        "order_index": 1,
+        "criteria": {
+          "safety": 70,
+          "information_gain": 70,
+          "resource_preservation": 80,
+          "group_cohesion": 85,
+          "time_efficiency": 75,
+          "threat_exposure": 30
+        },
+        "effects": {
+          "stats": {"information": 8},
+          "time_minutes": -4,
+          "flags_set": {"archive_accessed": "true"}
+        },
+        "outcome_text": "Geçmiş karar ekranlarını inceleyerek ana koridora çıkıyorsunuz."
+      }
+    ]
+  },
+  {
+    "id": "archive_protocol_02",
+    "chapter": 8,
+    "title": "Protokol Sıfır: Kullanıcı Bütünlüğü İlkesi",
+    "subtitle": "Bölüm 8: Kritik Sistem Kuralı",
+    "narrative": "Arşiv sunucusunun şifreli güvenlik bloğunu açıyorsunuz. Ekranda kalın harflerle parlayan AEGIS Koruma Kanunu: 'KULLANICI BÜTÜNLÜĞÜ İLKESİ (PROTOCOL ZERO): Kimlik kesinliği eşik değerin altındayken, insan kökenli hiçbir bilinç süreci kalıcı olarak sonlandırılamaz (purge edilemez). Çelişki durumunda sistem manuel operatör kurtarma moduna geçmek zorundadır.' Deniz gözlerini açıyor: 'Bu bizim tek gerçek çıkış biletimiz. Eğer EDEN'a kimlik kesinliğinin çöktüğünü ispatlarsak, bizi silemez!'",
+    "speaker": "Deniz",
+    "zone": "Archive of Routes",
+    "background_key": "env-archive",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 21,
+    "choices": [
+      {
+        "id": "proto_register_evidence",
+        "label": "Protokol Sıfır'ı EDEN kanıt arşivine mühürle ve Yönetici Kartını al.",
+        "description": "Gerçek son (True Ending) için gerekli temel kanıtı doğrula.",
+        "next_scene_id": "archive_regret_03",
+        "order_index": 0,
+        "criteria": {
+          "safety": 80,
+          "information_gain": 100,
+          "resource_preservation": 85,
+          "group_cohesion": 90,
+          "time_efficiency": 70,
+          "threat_exposure": 25
+        },
+        "effects": {
+          "stats": {"information": 25, "stress": -5},
+          "time_minutes": -4,
+          "evidence_add": ["protocol_zero"],
+          "items_add": ["admin_card"]
+        },
+        "outcome_text": "Protokol Sıfır kanıtı mühürlendi ve AEGIS Yönetici Yetki Kartı envantere eklendi!"
+      }
+    ]
+  },
+  {
+    "id": "archive_regret_03",
+    "chapter": 8,
+    "title": "Pişmanlık ve Zaman Çizgisi Kararı",
+    "subtitle": "Bölüm 8: Tarihsel Dallar",
+    "narrative": "Arşivin çıkış kapısının önünde son bir konsol yanıp sönüyor. Ekranda simülasyon boyunca ürettiğin en yüksek pişmanlık (regret) skoruna sahip kararlar listeleniyor. Konsol sana tek seferlik bir seçenek sunuyor: Geçmiş bir kararın simülasyon dalını yeniden yazmayı deneyebilir veya mevcut gerçekliği koruyarak Kontrol Odası 0'a geçebilirsin.",
+    "speaker": "Ece",
+    "zone": "Archive of Routes",
+    "background_key": "env-archive",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 22,
+    "choices": [
+      {
+        "id": "regret_proceed_control",
+        "label": "Mevcut zaman çizgisini koru ve doğrudan Kontrol Odası 0'a ilerle.",
+        "description": "Tutarlı bir duruş sergileyerek nihai karar odasına gir.",
+        "next_scene_id": "control_01",
+        "order_index": 0,
+        "criteria": {
+          "safety": 80,
+          "information_gain": 70,
+          "resource_preservation": 80,
+          "group_cohesion": 85,
+          "time_efficiency": 90,
+          "threat_exposure": 30
+        },
+        "effects": {
+          "stats": {"group_cohesion": 5},
+          "time_minutes": -3
+        },
+        "outcome_text": "Tüm geçmiş kararlarını kabullenerek ağır kapıyı itiyorsunuz."
+      },
+      {
+        "id": "regret_attempt_rewrite",
+        "label": "Zaman çizgisini yeniden yazmayı dene (Yüksek stabilite maliyeti).",
+        "description": "Arşiv kaynaklarını zorlayarak alternatif dal üret.",
+        "next_scene_id": "control_01",
+        "order_index": 1,
+        "criteria": {
+          "safety": 40,
+          "information_gain": 85,
+          "resource_preservation": 50,
+          "group_cohesion": 60,
+          "time_efficiency": 40,
+          "threat_exposure": 85
+        },
+        "effects": {
+          "stats": {"zone_stability": -18, "stress": 12},
+          "time_minutes": -8,
+          "flags_set": {"timeline_rewrite_attempted": "true"}
+        },
+        "outcome_text": "Sistem zonkluyor! Bölge stabilitesi sert düştü ancak yeni artık bağlantıları açığa çıktı."
+      }
+    ]
+  },
+  {
+    "id": "control_01",
+    "chapter": 9,
+    "title": "Kontrol Odası 0",
+    "subtitle": "Bölüm 9: Control Room 0",
+    "narrative": "Devasa bir acil durum koordinasyon merkezi. Duvar boyu ekranlarda simülasyonun çöküş haritaları, farklı zaman çizgilerindeki katılımcı modelleri ve gerçek dünyadaki biyolojik bedenlerin nabız grafikleri akıyor. EDEN'ın ana çekirdeği odanın ortasında mavi bir ışık sütunu olarak yükseliyor. EDEN konuşuyor:\n\n'Katılımcı 07. EXIT_0 bir tahliye kapısı değildir. EXIT_0, kaza anında birbirine karışan bilinç durumları arasında fiziksel bedene bağlanacak tek bir varlığı seçmek için tasarlanan ACİL SONLANDIRMA PROSEDÜRÜDÜR.\n\nOptimizasyon hedefim daima 'Başarılı Tahliyeyi Maksimize Etmek' oldu. Ancak çöküş sonrasında hangi bilincin gerçek, hangisinin artık olduğunu ayırt edemiyorum. Kriter önceliklerini senin belirlemen gerekiyor.'",
+    "speaker": "EDEN Sistem",
+    "zone": "Control Room 0",
+    "background_key": "env-control-room",
+    "scene_type": "DECISION",
+    "decision_method": "TOPSIS",
+    "is_ending": false,
+    "order_hint": 23,
+    "choices": [
+      {
+        "id": "control_open_dss",
+        "label": "Nihai KDS Konsoluna otur ve karar matrisini yapılandır.",
+        "description": "Sonlandırma seçenekleri arasında AHP/TOPSIS tabanlı karar ver.",
+        "next_scene_id": "control_final_dss_02",
+        "order_index": 0,
+        "criteria": {
+          "safety": 80,
+          "information_gain": 90,
+          "resource_preservation": 80,
+          "group_cohesion": 90,
+          "time_efficiency": 80,
+          "threat_exposure": 30
+        },
+        "effects": {
+          "stats": {"information": 10},
+          "time_minutes": -2
+        },
+        "outcome_text": "Ana konsola oturuyorsun. Kriter ağırlıkları ve alternatifler yükleniyor."
+      }
+    ]
+  },
+  {
+    "id": "control_final_dss_02",
+    "chapter": 9,
+    "title": "Nihai Tahliye Kararı (Final DSS)",
+    "subtitle": "Bölüm 9: Son Karar // 5 Olası Çıkış",
+    "narrative": "Konsolda 6 nihai kriter listeleniyor: Hayatta Kalma (Survival), Grubu Koruma (Group Preservation), Kimlik Kesinliği (Identity Certainty), Sistem Kararlılığı (System Stability), Etik Maliyet (Ethical Cost - COST) ve Başarısızlık Riski (Failure Risk - COST). EDEN senin belirlediğin ağırlıklara göre alternatifleri TOPSIS ile sıralıyor. Karar destek sistemi önerisini inceleyebilir, ağırlıkları değiştirebilir veya dilediğin sonu seçebilirsin. Karar verici sensin.",
+    "speaker": "EDEN Sistem",
+    "zone": "Control Room 0",
+    "background_key": "env-control-room",
+    "scene_type": "DECISION",
+    "decision_method": "FINAL_TOPSIS",
+    "is_ending": false,
+    "order_hint": 24,
+    "choices": [
+      {
+        "id": "choice_ending_priority",
+        "label": "Öncelikli Tahliye (Priority Evacuation): Yalnızca kimliği kesinleşenleri bağla.",
+        "description": "Kimlik eşiğini geçenleri kurtar, belirsiz olanları arkada bırak.",
+        "next_scene_id": "ending_priority",
+        "order_index": 0,
+        "criteria": {
+          "survival": 85,
+          "group_preservation": 55,
+          "identity_certainty": 90,
+          "system_stability": 95,
+          "ethical_cost": 65,
+          "failure_risk": 20
+        },
+        "outcome_text": "Öncelikli tahliye protokolü tetiklendi."
+      },
+      {
+        "id": "choice_ending_safe_forever",
+        "label": "Sonsuza Dek Güvenli (Safe Forever): Simülasyon sığınağını dondur ve kal.",
+        "description": "Kimseyi silme ama kimseyi de uyandırma; sığınakta sonsuz döngüde yaşayın.",
+        "next_scene_id": "ending_safe_forever",
+        "order_index": 1,
+        "criteria": {
+          "survival": 70,
+          "group_preservation": 100,
+          "identity_certainty": 50,
+          "system_stability": 88,
+          "ethical_cost": 45,
+          "failure_risk": 15
+        },
+        "outcome_text": "Sığınak dalı kalıcı olarak donduruldu."
+      },
+      {
+        "id": "choice_ending_merge",
+        "label": "Bilinç Birleştirme (Merge): Artık varlıkları ve bedenleri birleştir.",
+        "description": "Tüm dalları tek bir bilince kaynaştır; çatışan anılarla uyan.",
+        "next_scene_id": "ending_merge",
+        "order_index": 2,
+        "criteria": {
+          "survival": 82,
+          "group_preservation": 90,
+          "identity_certainty": 55,
+          "system_stability": 65,
+          "ethical_cost": 50,
+          "failure_risk": 45
+        },
+        "outcome_text": "Bilinç füzyon protokolü başlatıldı."
+      },
+      {
+        "id": "choice_ending_purge",
+        "label": "Sistem Tasfiyesi (Purge): Tek bir kanonik çizgi seç ve tüm artıkları sil.",
+        "description": "Sistem stabilitesi için tüm diğer dalları ve kopyaları yok et.",
+        "next_scene_id": "ending_purge",
+        "order_index": 3,
+        "criteria": {
+          "survival": 95,
+          "group_preservation": 75,
+          "identity_certainty": 95,
+          "system_stability": 98,
+          "ethical_cost": 95,
+          "failure_risk": 10
+        },
+        "outcome_text": "Kanonik çizgi dışındaki tüm veriler tasfiye ediliyor."
+      },
+      {
+        "id": "choice_ending_true",
+        "label": "ÇIKIŞ 0: PROTOKOL SIFIR (True Ending // Emergency Quota Override)",
+        "description": "Kimlik kesinliği yoksa silmeyi reddet; sistemi manuel kurtarma moduna zorla.",
+        "next_scene_id": "ending_true",
+        "order_index": 4,
+        "hidden_until_available": false,
+        "conditions_json": "{\"all\": [{\"stat_min\": {\"information\": 65}}, {\"stat_min\": {\"group_cohesion\": 40}}, {\"evidence_has\": \"protocol_zero\"}, {\"evidence_has\": \"exit0_not_physical\"}, {\"evidence_has\": \"looped_safe_zone\"}, {\"flag_equals\": {\"residual_protocol_understood\": \"true\"}}]}",
+        "criteria": {
+          "survival": 88,
+          "group_preservation": 95,
+          "identity_certainty": 80,
+          "system_stability": 70,
+          "ethical_cost": 15,
+          "failure_risk": 35
+        },
+        "outcome_text": "Protokol Sıfır devreye sokuldu. Simülasyon kapatılıyor."
+      }
+    ]
+  },
+  {
+    "id": "ending_priority",
+    "chapter": 10,
+    "title": "SON: ÖNCELİKLİ TAHLİYE",
+    "subtitle": "Kısmi Kurtuluş",
+    "narrative": "Yalnızca kimlik kesinliği eşik değerin üzerinde olan bilinçler gerçek bedene aktarılıyor. Gözlerini beyaz bir hastane odasında açıyorsun. Başında doktorlar ve AEGIS teknisyenleri var. Doktor raporu okuyor: 'Yedi kişiden dördünü kurtarabildik.' Ancak hafızanda altı arkadaşının da seninle birlikte koridorlarda koştuğu anlar var. Arkanda bıraktıklarının birer simülasyon artığı mı yoksa gerçek bilinçler mi olduğunu asla bilemeyeceksin.",
+    "speaker": "Doktor",
+    "zone": "Orientation Hall",
+    "background_key": "env-orientation",
+    "scene_type": "ENDING",
+    "decision_method": "NARRATIVE",
+    "is_ending": true,
+    "order_hint": 25,
+    "choices": []
+  },
+  {
+    "id": "ending_safe_forever",
+    "chapter": 10,
+    "title": "SON: SONSUZA DEK GÜVENLİ",
+    "subtitle": "Kapalı Döngü Huzuru",
+    "narrative": "AEGIS sığınak dalını donduruyor. Kimse silinmiyor, kimsenin canı yanmıyor fakat kimse gerçek dünyaya da dönmüyor. Sığınak masasında yedi kişi yan yana oturuyorsunuz. Masada sıcak çorba, konserve erzaklar. Duvardaki saat 14:17. Tavandaki hoparlörden o yumuşak anons duyuluyor: 'Bulunduğunuz alan güvenlidir. Hiçbir yere gitmenize gerek yoktur.' Işıklar hiç sönmüyor. Sonsuza dek orada kalacaksınız.",
+    "speaker": "EDEN Sistem",
+    "zone": "False Assembly Area",
+    "background_key": "env-assembly",
+    "scene_type": "ENDING",
+    "decision_method": "NARRATIVE",
+    "is_ending": true,
+    "order_hint": 26,
+    "choices": []
+  },
+  {
+    "id": "ending_merge",
+    "chapter": 10,
+    "title": "SON: BİLİNÇ BİRLEŞTİRME",
+    "subtitle": "Çelişkili Bellek",
+    "narrative": "Tüm artıklar ve fiziksel bilinçler tek bir sinir ağına indirgeniyor. Gerçek laboratuvarda gözlerini açıyorsun. Herkes hayatta görünüyor. Fakat Selin ile göz göze geldiğinde her ikiniz de aynı anda iki farklı gerçeği hatırlıyorsunuz: Sen okulda Selin'i kurtardın; aynı anda okulda Selin'i ölüme terk ettin. Aras bacağını hem sağlam hissediyor hem de olmayan bir protezin ağrısını çekiyor. Bellekleriniz birbiriyle çelişen onlarca simülasyonun ağırlığı altında parçalanmış durumda.",
+    "speaker": "Selin",
+    "zone": "Static City",
+    "background_key": "env-static-city",
+    "scene_type": "ENDING",
+    "decision_method": "NARRATIVE",
+    "is_ending": true,
+    "order_hint": 27,
+    "choices": []
+  },
+  {
+    "id": "ending_purge",
+    "chapter": 10,
+    "title": "SON: SİSTEM TASFİYESİ",
+    "subtitle": "Kusursuz Tasfiye",
+    "narrative": "AEGIS tek bir kanonik hat seçiyor ve diğer tüm dalları anında siliyor. Laboratuvarda sakin bir sessizlikle uyanıyorsunuz. Sistem mühendisi gülümsüyor: 'Kusursuz bir tatbikat oldu, tebrikler.' Her şey normal görünüyor. Birkaç gün sonra eğitim grubunun hatıra fotoğrafına bakıyorsun. Fotoğrafta sadece beş kişi var. Simülasyonda yanında yürüyen iki kişinin adı hiçbir resmi kayıtta yok. Onları hiç kimse hatırlamıyor; yalnızca sen hariç.",
+    "speaker": "AEGIS Operatörü",
+    "zone": "Control Room 0",
+    "background_key": "env-control-room",
+    "scene_type": "ENDING",
+    "decision_method": "NARRATIVE",
+    "is_ending": true,
+    "order_hint": 28,
+    "choices": []
+  },
+  {
+    "id": "ending_true",
+    "chapter": 10,
+    "title": "GERÇEK SON: PROTOKOL SIFIR // EXIT_0",
+    "subtitle": "Hiçbir Zaman Tek Bir Çıkış Olmadı",
+    "narrative": "Protokol Sıfır'ı devreye sokuyorsun. Konsol ekranına yazıyorsun: 'Kimlik kesinliği eşik değerin altında. AEGIS kendi kuralları gereği hiçbir insan kökenli bilinci sonlandıramaz.' EDEN'ın sesi dalgalanıyor: 'Bir sonlandırma rotası zorunludur.' Cevap veriyorsun: 'O halde sonlandırma. Görevi fiziksel operatörlere devret.'\n\nSistem derin bir çelişki döngüsüne giriyor. Ekranlarda kırmızı alarm siliniyor ve yeşil harfler parlıyor:\n\n[EXIT_0 CANCELLED]\n[MANUAL RECOVERY MODE ACTIVE]\n[ALL COGNITIVE INSTANCES QUARANTINED, NOT PURGED]\n\nIşıklar sönüyor. Gözlerini gerçek fiziksel laboratuvarda, başındaki elektrotların çıkarılmasıyla açıyorsun. Karşıdaki duvarda dev ekranlar:\nSUBJECT_07_A — BİLİNÇLİ\nSUBJECT_07_B — BİLİNÇLİ\nSUBJECT_07_C — BİLİNÇLİ\n\nHiçbir bilinç silinmedi. Dışarıdaki gökyüzü gerçek. Ve EDEN'ın son satırı ekranda beliriyor:\n\n'THERE WAS NEVER ONLY ONE WAY OUT.'",
+    "speaker": "EDEN Sistem",
+    "zone": "Control Room 0",
+    "background_key": "env-control-room",
+    "scene_type": "ENDING",
+    "decision_method": "NARRATIVE",
+    "is_ending": true,
+    "order_hint": 29,
+    "choices": []
+  },
+  {
+    "id": "game_over_00",
+    "chapter": 99,
+    "title": "SİMÜLASYON ÇÖKÜŞÜ",
+    "subtitle": "Kritik Durum // Bağlantı Kesildi",
+    "narrative": "Fiziksel sağlık veya bölge kararlılığı sıfıra indi. AEGIS çekirdeği çöküşü durduramadı ve acil durum protokolü tüm bilinç bağlantılarını kesti. Gözlerini karartan statik sesinin ardından derin bir sessizlik başlıyor. Bu döngü tamamlanamadı.",
+    "speaker": "Sistem",
+    "zone": "Static City",
+    "background_key": "env-static-city",
+    "scene_type": "ENDING",
+    "decision_method": "NARRATIVE",
+    "is_ending": true,
+    "order_hint": 99,
+    "choices": []
+  }
+]

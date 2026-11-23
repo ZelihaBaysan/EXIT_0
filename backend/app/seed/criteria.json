@@ -1,0 +1,38 @@
+[
+  {
+    "code": "safety",
+    "name": "Güvenlik",
+    "criterion_type": "BENEFIT",
+    "description": "Seçeneğin doğrudan fiziksel hasar, yapısal çökme ve ölüm tehlikesinden uzak tutma derecesi."
+  },
+  {
+    "code": "information_gain",
+    "name": "Bilgi Kazanımı",
+    "criterion_type": "BENEFIT",
+    "description": "Simülasyon anomalilerini, tahliye haritasını ve sistem kurallarını anlama/kanıt toplama potansiyeli."
+  },
+  {
+    "code": "resource_preservation",
+    "name": "Kaynak Korunumu",
+    "criterion_type": "BENEFIT",
+    "description": "İlk yardım kiti, pil, erzak ve enerji tasarrufu sağlama kapasitesi."
+  },
+  {
+    "code": "group_cohesion",
+    "name": "Grup Bütünlüğü",
+    "criterion_type": "BENEFIT",
+    "description": "Grubun bir arada kalması, güven bağları ve psikolojik moral dayanıklılığı."
+  },
+  {
+    "code": "time_efficiency",
+    "name": "Zaman Verimliliği",
+    "criterion_type": "BENEFIT",
+    "description": "Tahliye hedefine minimum simülasyon dakikası harcayarak hızlı ulaşabilme yeteneği."
+  },
+  {
+    "code": "threat_exposure",
+    "name": "Tehdit Maruziyeti",
+    "criterion_type": "COST",
+    "description": "Bilinmeyen statik dalgalarına, anomalilere veya mekânsal tehlikelere doğrudan maruz kalma maliyeti."
+  }
+]

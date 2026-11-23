@@ -1,0 +1,109 @@
+/* ====================================================
+   EXIT_0 CRT Scanlines, RGB Jitter & Glitch Effects
+   ==================================================== */
+
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.25) 50%
+  );
+  background-size: 100% 4px;
+  opacity: 0.6;
+}
+
+.crt-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 998;
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.8);
+}
+
+/* Subtle RGB Chromatic Aberration */
+.glitch-text {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  clip: rect(0, 0, 0, 0);
+}
+
+@keyframes glitchAnim1 {
+  0% {
+    clip: rect(12px, 9999px, 24px, 0);
+    transform: translate(-1px, -1px);
+  }
+  20% {
+    clip: rect(40px, 9999px, 56px, 0);
+    transform: translate(1px, 1px);
+  }
+  40% {
+    clip: rect(8px, 9999px, 18px, 0);
+    transform: translate(-1px, 0);
+  }
+  60% {
+    clip: rect(32px, 9999px, 44px, 0);
+    transform: translate(1px, -1px);
+  }
+  80% {
+    clip: rect(16px, 9999px, 28px, 0);
+    transform: translate(0, 1px);
+  }
+  100% {
+    clip: rect(0, 0, 0, 0);
+    transform: translate(0, 0);
+  }
+}
+
+.glitch-active::before {
+  left: 2px;
+  text-shadow: -2px 0 #ef4444;
+  animation: glitchAnim1 2s infinite linear alternate-reverse;
+}
+
+.glitch-active::after {
+  left: -2px;
+  text-shadow: -2px 0 #06b6d4;
+  animation: glitchAnim1 3s infinite linear alternate-reverse;
+}
+
+/* Screen flicker on danger or dynamic change */
+@keyframes screenFlicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.4; }
+  94% { opacity: 0.9; }
+  96% { opacity: 0.3; }
+  98% { opacity: 1; }
+}
+
+.screen-flicker {
+  animation: screenFlicker 6s infinite;
+}
+
+/* Respect user's accessibility reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .crt-overlay {
+    opacity: 0.15;
+    background-size: 100% 8px;
+  }
+  .glitch-active::before,
+  .glitch-active::after,
+  .screen-flicker,
+  .pulse-glow {
+    animation: none !important;
+    text-shadow: none !important;
+  }
+}

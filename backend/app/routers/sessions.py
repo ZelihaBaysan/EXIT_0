@@ -1,0 +1,385 @@
+import json
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from ..database import get_db
+from ..models import GameSession, DecisionLog, CharacterState, SessionItem, SessionEvidence, SessionFlag, Scene
+from ..schemas import (
+    SessionCreateRequest,
+    SessionStateResponse,
+    CharacterStateSchema,
+    ItemSchema,
+    EvidenceSchema,
+    DecisionLogSchema,
+    FinalReportResponse,
+)
+from ..services.story_engine import StoryEngine
+from ..services.regret import analyze_session_regret
+from ..config import INITIAL_BAYES_PRIORS
+
+router = APIRouter(prefix="/api/sessions", tags=["Sessions"])
+
+
+def format_session_state(session: GameSession) -> SessionStateResponse:
+    bayes_dict = json.loads(session.bayes_posterior_json) if session.bayes_posterior_json else INITIAL_BAYES_PRIORS
+
+    chars = []
+    for cs in session.character_states:
+        c_code = cs.character.code if cs.character else "unknown"
+        c_name = cs.character.name if cs.character else "Bilinmeyen"
+        c_role = cs.character.role if cs.character else ""
+        chars.append(CharacterStateSchema(
+            character_id=cs.character_id,
+            code=c_code,
+            name=c_name,
+            role=c_role,
+            alive=cs.alive,
+            health=cs.health,
+            stress=cs.stress,
+            trust=cs.trust,
+            injured=cs.injured,
+            separated=cs.separated,
+            residual_risk=cs.residual_risk,
+        ))
+
+    items = []
+    for si in session.items:
+        if si.item:
+            items.append(ItemSchema(
+                code=si.item.code,
+                name=si.item.name,
+                description=si.item.description,
+                quantity=si.quantity,
+            ))
+
+    evidences = []
+    for se in session.evidence:
+        if se.evidence:
+            evidences.append(EvidenceSchema(
+                code=se.evidence.code,
+                title=se.evidence.title,
+                description=se.evidence.description,
+                discovered_at_scene=se.discovered_at_scene,
+            ))
+
+    flags = {f.key: f.value for f in session.flags}
+
+    return SessionStateResponse(
+        id=session.id,
+        player_name=session.player_name,
+        current_scene_id=session.current_scene_id,
+        health=session.health,
+        stress=session.stress,
+        energy=session.energy,
+        resources=session.resources,
+        information=session.information,
+        group_cohesion=session.group_cohesion,
+        zone_stability=session.zone_stability,
+        time_remaining_minutes=session.time_remaining_minutes,
+        risk_attitude_alpha=session.risk_attitude_alpha,
+        status=session.status,
+        ending_id=session.ending_id,
+        bayes_posterior=bayes_dict,
+        characters=chars,
+        items=items,
+        evidence=evidences,
+        flags=flags,
+    )
+
+
+@router.post("", response_model=SessionStateResponse)
+def create_session(payload: SessionCreateRequest, db: Session = Depends(get_db)):
+    session = StoryEngine.create_session(
+        db=db,
+        player_name=payload.player_name,
+        risk_attitude_alpha=payload.risk_attitude_alpha,
+    )
+    return format_session_state(session)
+
+
+@router.get("/{session_id}", response_model=SessionStateResponse)
+def get_session(session_id: str, db: Session = Depends(get_db)):
+    session = db.query(GameSession).filter(GameSession.id == session_id).first()
+    if not session:
+        raise HTTPException(status_code=404, detail="Oturum bulunamadı.")
+    return format_session_state(session)
+
+
+@router.get("/{session_id}/inventory")
+def get_inventory(session_id: str, db: Session = Depends(get_db)):
+    session = db.query(GameSession).filter(GameSession.id == session_id).first()
+    if not session:
+        raise HTTPException(status_code=404, detail="Oturum bulunamadı.")
+
+    items = []
+    for si in session.items:
+        if si.item:
+            items.append({
+                "code": si.item.code,
+                "name": si.item.name,
+                "description": si.item.description,
+                "quantity": si.quantity,
+            })
+    return {"session_id": session_id, "items": items}
+
+
+@router.get("/{session_id}/evidence")
+def get_evidence(session_id: str, db: Session = Depends(get_db)):
+    session = db.query(GameSession).filter(GameSession.id == session_id).first()
+    if not session:
+        raise HTTPException(status_code=404, detail="Oturum bulunamadı.")
+
+    ev_list = []
+    for se in session.evidence:
+        if se.evidence:
+            ev_list.append({
+                "code": se.evidence.code,
+                "title": se.evidence.title,
+                "description": se.evidence.description,
+                "discovered_at_scene": se.discovered_at_scene,
+            })
+
+    bayes = json.loads(session.bayes_posterior_json) if session.bayes_posterior_json else INITIAL_BAYES_PRIORS
+    return {
+        "session_id": session_id,
+        "evidence": ev_list,
+        "threat_hypothesis_posterior": bayes,
+    }
+
+
+@router.get("/{session_id}/history")
+def get_history(session_id: str, db: Session = Depends(get_db)):
+    session = db.query(GameSession).filter(GameSession.id == session_id).first()
+    if not session:
+        raise HTTPException(status_code=404, detail="Oturum bulunamadı.")
+
+    logs = db.query(DecisionLog).filter(DecisionLog.session_id == session_id).order_by(DecisionLog.id).all()
+    formatted = []
+    for l in logs:
+        formatted.append({
+            "id": l.id,
+            "session_id": l.session_id,
+            "scene_id": l.scene_id,
+            "selected_choice_id": l.selected_choice_id,
+            "recommended_choice_id": l.recommended_choice_id,
+            "method_used": l.method_used,
+            "selected_score": l.selected_score,
+            "recommended_score": l.recommended_score,
+            "regret": l.regret,
+            "followed_recommendation": l.followed_recommendation,
+            "ranking": json.loads(l.ranking_json) if l.ranking_json else [],
+            "explanation": json.loads(l.explanation_json) if l.explanation_json else {},
+            "state_before": json.loads(l.state_before_json) if l.state_before_json else {},
+            "state_after": json.loads(l.state_after_json) if l.state_after_json else {},
+            "created_at": l.created_at,
+        })
+    return {"session_id": session_id, "logs": formatted}
+
+
+@router.get("/{session_id}/final-report", response_model=FinalReportResponse)
+def get_final_report(session_id: str, db: Session = Depends(get_db)):
+    session = db.query(GameSession).filter(GameSession.id == session_id).first()
+    if not session:
+        raise HTTPException(status_code=404, detail="Oturum bulunamadı.")
+
+    logs = db.query(DecisionLog).filter(DecisionLog.session_id == session_id).order_by(DecisionLog.id).all()
+
+    total_decisions = len(logs)
+    followed = sum(1 for l in logs if l.followed_recommendation)
+    rejected = total_decisions - followed
+    adherence = round((followed / total_decisions * 100.0), 1) if total_decisions > 0 else 0.0
+
+    raw_logs_for_regret = []
+    method_counts = {"TOPSIS": 0, "HURWICZ": 0, "EXPECTED_VALUE": 0, "NARRATIVE": 0, "FINAL_TOPSIS": 0}
+    timeline = []
+
+    for l in logs:
+        m = (l.method_used or "TOPSIS").upper()
+        method_counts[m] = method_counts.get(m, 0) + 1
+        raw_logs_for_regret.append({
+            "id": l.id,
+            "scene_id": l.scene_id,
+            "selected_score": l.selected_score,
+            "recommended_score": l.recommended_score,
+            "regret": l.regret,
+            "selected_choice_id": l.selected_choice_id,
+            "recommended_choice_id": l.recommended_choice_id,
+        })
+        timeline.append({
+            "step": l.id,
+            "scene_id": l.scene_id,
+            "method": l.method_used,
+            "selected_choice": l.selected_choice_id,
+            "recommended_choice": l.recommended_choice_id,
+            "followed": l.followed_recommendation,
+            "regret": l.regret,
+        })
+
+    regret_analysis = analyze_session_regret(raw_logs_for_regret)
+
+    surviving_chars = sum(1 for cs in session.character_states if cs.alive)
+    total_chars = len(session.character_states)
+
+    ending_scene = db.query(Scene).filter(Scene.id == session.ending_id).first() if session.ending_id else None
+    ending_title = ending_scene.title if ending_scene else "Bilinmeyen / Devam Eden"
+    ending_desc = ending_scene.narrative if ending_scene else "Simülasyon henüz tamamlanmadı."
+
+    bayes = json.loads(session.bayes_posterior_json) if session.bayes_posterior_json else INITIAL_BAYES_PRIORS
+
+    final_stats = {
+        "health": session.health,
+        "stress": session.stress,
+        "energy": session.energy,
+        "resources": session.resources,
+        "information": session.information,
+        "group_cohesion": session.group_cohesion,
+        "zone_stability": session.zone_stability,
+    }
+
+    disclaimer = (
+        "AKADEMİK BİLGİLENDİRME: EDEN Karar Destek Sistemi tarafından üretilen öneriler ve skorlar, "
+        "Karar Destek Sistemleri dersi kapsamında çok kriterli karar verme (AHP/TOPSIS), risk (Beklenen Değer) "
+        "ve belirsizlik (Hurwicz) algoritmalarını öğretmek üzere hazırlanmış sentetik simülasyon modellerine dayanmaktadır. "
+        "Gerçek hayattaki afet veya tahliye süreçleri için bilimsel/tıbbi bir kılavuz niteliği taşımaz."
+    )
+
+    return FinalReportResponse(
+        session_id=session.id,
+        player_name=session.player_name,
+        status=session.status,
+        ending_id=session.ending_id,
+        ending_title=ending_title,
+        ending_description=ending_desc,
+        total_decisions=total_decisions,
+        recommendations_followed=followed,
+        recommendations_rejected=rejected,
+        dss_adherence_percentage=adherence,
+        average_regret=regret_analysis["average_regret"],
+        highest_regret_decision=regret_analysis["highest_regret_decision"],
+        surviving_characters_count=surviving_chars,
+        total_characters_count=total_chars,
+        evidence_collected_count=len(session.evidence),
+        final_stats=final_stats,
+        method_usage_counts=method_counts,
+        bayes_final_posterior=bayes,
+        decision_timeline=timeline,
+        academic_disclaimer=disclaimer,
+    )
+
+
+@router.post("/demo/{scenario}", response_model=SessionStateResponse)
+def create_demo_session(scenario: str, db: Session = Depends(get_db)):
+    """
+    Creates an instructor/presenter showcase session pre-seeded at a critical checkpoint.
+    Supported scenarios: 'assembly' (Showcase 1), 'archive' (Showcase 2), 'control' (Showcase 3),
+                         'school', 'bell', 'city'.
+    """
+    from ..models import Item, Evidence, SessionItem, SessionEvidence, SessionFlag, DecisionLog
+    from ..services.bayes import update_bayes_posterior
+    from ..config import INITIAL_BAYES_PRIORS
+
+    session = StoryEngine.create_session(db, player_name="Instructor Demo", risk_attitude_alpha=0.5)
+
+    def add_item(code: str):
+        it = db.query(Item).filter(Item.code == code).first()
+        if it and not any(si.item_id == it.id for si in session.items):
+            db.add(SessionItem(session_id=session.id, item_id=it.id, quantity=1))
+
+    def add_evidence(code: str):
+        ev = db.query(Evidence).filter(Evidence.code == code).first()
+        if ev and not any(se.evidence_id == ev.id for se in session.evidence):
+            db.add(SessionEvidence(session_id=session.id, evidence_id=ev.id, discovered_at_scene="demo_setup"))
+            if ev.likelihoods_json:
+                try:
+                    curr_post = json.loads(session.bayes_posterior_json) if session.bayes_posterior_json else INITIAL_BAYES_PRIORS
+                    liks = json.loads(ev.likelihoods_json)
+                    session.bayes_posterior_json = json.dumps(update_bayes_posterior(curr_post, liks))
+                except Exception:
+                    pass
+
+    def set_flag(key: str, val: str):
+        db.add(SessionFlag(session_id=session.id, key=key, value=val))
+
+    if scenario == "assembly":
+        # Showcase 1: Assembly Area
+        session.current_scene_id = "assembly_01"
+        session.information = 55.0
+        session.health = 90.0
+        session.resources = 45.0
+        add_item("flashlight")
+        add_item("first_aid_kit")
+        add_item("access_card")
+        add_evidence("conflicting_map")
+        add_evidence("duplicate_on_cctv")
+
+    elif scenario == "archive":
+        # Showcase 2: Archive What-If
+        session.current_scene_id = "archive_01"
+        session.information = 72.0
+        session.health = 85.0
+        session.group_cohesion = 68.0
+        add_item("flashlight")
+        add_item("first_aid_kit")
+        add_item("access_card")
+        add_item("maintenance_key")
+        add_evidence("conflicting_map")
+        add_evidence("duplicate_on_cctv")
+        add_evidence("exit0_not_physical")
+        add_evidence("looped_safe_zone")
+        add_evidence("residual_future_statement")
+        set_flag("residual_protocol_understood", "true")
+        set_flag("archive_accessed", "true")
+
+        # Seed realistic past decision logs for What-if demonstration
+        sample_logs = [
+            ("orientation_00", "orient_proceed", "orient_proceed", "TOPSIS", 0.78, 0.78, 0.0, True),
+            ("school_01", "school_follow_exit", "school_inspect_map", "TOPSIS", 0.66, 0.78, 0.12, False),
+            ("school_bell_02", "bell_freeze", "bell_freeze", "HURWICZ", 65.0, 65.0, 0.0, True),
+            ("triage_01", "triage_security_cctv", "triage_security_cctv", "TOPSIS", 0.74, 0.74, 0.0, True),
+            ("city_01", "city_follow_sign", "city_follow_sign", "EXPECTED_VALUE", 59.0, 59.0, 0.0, True),
+            ("station_01", "station_search_control", "station_search_control", "TOPSIS", 0.82, 0.82, 0.0, True),
+        ]
+        for sc_id, sel_id, rec_id, meth, sel_sc, rec_sc, reg, fol in sample_logs:
+            db.add(DecisionLog(
+                session_id=session.id,
+                scene_id=sc_id,
+                selected_choice_id=sel_id,
+                recommended_choice_id=rec_id,
+                method_used=meth,
+                selected_score=sel_sc,
+                recommended_score=rec_sc,
+                regret=reg,
+                followed_recommendation=fol,
+                ranking_json=json.dumps([{"choice_id": sel_id, "label": sel_id, "score": sel_sc, "rank": 1}]),
+                explanation_json=json.dumps({"summary": "Örnek KDS analizi.", "advantages": [], "disadvantages": []}),
+                state_before_json=json.dumps({"health": 90, "information": 30, "resources": 35}),
+                state_after_json=json.dumps({"health": 88, "information": 45, "resources": 32}),
+            ))
+
+    elif scenario == "control":
+        # Showcase 3: Final Control Room
+        session.current_scene_id = "control_final_dss_02"
+        session.information = 80.0
+        session.health = 80.0
+        session.group_cohesion = 65.0
+        add_item("admin_card")
+        add_item("battery_pack")
+        add_item("first_aid_kit")
+        add_evidence("conflicting_map")
+        add_evidence("duplicate_on_cctv")
+        add_evidence("exit0_not_physical")
+        add_evidence("looped_safe_zone")
+        add_evidence("protocol_zero")
+        add_evidence("residual_future_statement")
+        set_flag("residual_protocol_understood", "true")
+        set_flag("archive_accessed", "true")
+
+    elif scenario == "school":
+        session.current_scene_id = "school_01"
+    elif scenario == "bell":
+        session.current_scene_id = "school_bell_02"
+    elif scenario == "city":
+        session.current_scene_id = "city_01"
+
+    db.commit()
+    db.refresh(session)
+    return format_session_state(session)

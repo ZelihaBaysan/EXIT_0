@@ -1,0 +1,50 @@
+[
+  {
+    "id": "item_flashlight",
+    "code": "flashlight",
+    "name": "Acil Durum Feneri",
+    "description": "Karanlık bakım koridorlarında ve elektrik kesintilerinde tehdit maruziyetini azaltır."
+  },
+  {
+    "id": "item_first_aid_kit",
+    "code": "first_aid_kit",
+    "name": "İlk Yardım Çantası",
+    "description": "Yaralanmış grup üyelerini stabilize etmek ve sağlık kaybını önlemek için kullanılır."
+  },
+  {
+    "id": "item_access_card",
+    "code": "access_card",
+    "name": "Güvenlik Erişim Kartı (Seviye 2)",
+    "description": "Kilitli güvenlik odalarını ve istasyon servis kapılarını açar."
+  },
+  {
+    "id": "item_evacuation_map_fragment",
+    "code": "evacuation_map_fragment",
+    "name": "Tahliye Planı Parçası",
+    "description": "Okul ve hastane kat planlarındaki gizli acil çıkış rotalarını ortaya çıkarır."
+  },
+  {
+    "id": "item_radio",
+    "code": "radio",
+    "name": "Acil İletişim Telsizi",
+    "description": "Simülasyon frekansındaki anonsları ve artık ses sinyallerini dinlemeyi sağlar."
+  },
+  {
+    "id": "item_battery_pack",
+    "code": "battery_pack",
+    "name": "Yedek Güç Bataryası",
+    "description": "Elektronik terminalleri çalıştırmak ve fener süresini uzatmak için enerji sağlar."
+  },
+  {
+    "id": "item_maintenance_key",
+    "code": "maintenance_key",
+    "name": "Teknik Bakım Anahtarı",
+    "description": "Havalandırma şaftlarını ve teknik boru geçiş kapaklarını açar."
+  },
+  {
+    "id": "item_admin_card",
+    "code": "admin_card",
+    "name": "AEGIS Yönetici Yetki Kartı",
+    "description": "Kontrol Odası 0 ana terminaline erişim sağlayarak Protokol Sıfır'ı devreye sokma imkanı tanır."
+  }
+]

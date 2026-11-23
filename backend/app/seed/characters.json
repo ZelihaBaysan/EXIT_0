@@ -1,0 +1,44 @@
+[
+  {
+    "id": "char_selin",
+    "code": "selin",
+    "name": "Selin",
+    "role": "Tıp Fakültesi Öğrencisi",
+    "description": "Sakin ve empati yeteneği yüksek. Yaralıların bakımını ve grup içi dayanışmayı her şeyin üstünde tutar."
+  },
+  {
+    "id": "char_aras",
+    "code": "aras",
+    "name": "Aras",
+    "role": "Arama-Kurtarma Gönüllüsü",
+    "description": "Fiziksel olarak dayanıklı, pratik ve faydacı. En çok sayıda insanın hayatta kalmasını hedefler."
+  },
+  {
+    "id": "char_ece",
+    "code": "Ece",
+    "name": "Ece",
+    "role": "İstatistik Yüksek Lisans Öğrencisi",
+    "description": "Analitik zihin yapısına sahip. Olasılıklara, matematiksel modellere ve EDEN hesaplamalarına güvenir."
+  },
+  {
+    "id": "char_kerem",
+    "code": "kerem",
+    "name": "Kerem",
+    "role": "Yazılım / Bilişim Sistemleri Öğrencisi",
+    "description": "Algoritmalara şüpheci yaklaşır. EDEN'ın metriklerinin arkasındaki veri kaynağını sürekli sorgular."
+  },
+  {
+    "id": "char_deniz",
+    "code": "deniz",
+    "name": "Deniz",
+    "role": "Gözlemci / Mimarlık Öğrencisi",
+    "description": "Sessiz ve son derece dikkatli. Mekânsal çelişkileri, mimari anomalileri ve tekrarlayan desenleri ilk o fark eder."
+  },
+  {
+    "id": "char_lara",
+    "code": "lara",
+    "name": "Lara",
+    "role": "İletişim Öğrencisi",
+    "description": "Sosyal ve dışa dönük. Başlangıçta grubun moral kaynağıdır ancak tırmanan strese ve yankı seslerine karşı hassastır."
+  }
+]
