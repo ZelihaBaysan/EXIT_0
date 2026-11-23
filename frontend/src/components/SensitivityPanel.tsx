@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { SensitivityResponse } from '../types/game';
 import { api } from '../api/client';
 import { Sliders, X, CheckCircle2, AlertTriangle } from 'lucide-react';
@@ -8,6 +8,7 @@ interface SensitivityPanelProps {
   onClose: () => void;
   sessionId: string;
   sceneId: string;
+  method?: string;
   initialWeights?: Record<string, number>;
 }
 
@@ -16,18 +17,34 @@ export const SensitivityPanel: React.FC<SensitivityPanelProps> = ({
   onClose,
   sessionId,
   sceneId,
+  method,
   initialWeights,
 }) => {
-  if (!isOpen) return null;
+  const isFinalTopsis = method === 'FINAL_TOPSIS' || sceneId === 'control_final_dss_02';
 
-  const defaultWeights: Record<string, number> = initialWeights || {
-    safety: 0.314,
-    information_gain: 0.176,
-    resource_preservation: 0.097,
-    group_cohesion: 0.149,
-    time_efficiency: 0.064,
-    threat_exposure: 0.200,
-  };
+  const defaultWeights = useMemo<Record<string, number>>((): Record<string, number> => {
+    const base: Record<string, number> = isFinalTopsis
+      ? {
+          survival: 0.25,
+          group_preservation: 0.20,
+          identity_certainty: 0.20,
+          system_stability: 0.15,
+          ethical_cost: 0.10,
+          failure_risk: 0.10,
+        }
+      : {
+          safety: 0.314,
+          information_gain: 0.176,
+          resource_preservation: 0.097,
+          group_cohesion: 0.149,
+          time_efficiency: 0.064,
+          threat_exposure: 0.200,
+        };
+    const isCompatible = initialWeights
+      && Object.keys(base).every(key => typeof initialWeights[key] === 'number')
+      && Object.keys(initialWeights).length === Object.keys(base).length;
+    return { ...(isCompatible && initialWeights ? initialWeights : base) };
+  }, [isFinalTopsis, initialWeights]);
 
   const trNames: Record<string, string> = {
     safety: 'Güvenlik (Safety)',
@@ -36,6 +53,12 @@ export const SensitivityPanel: React.FC<SensitivityPanelProps> = ({
     group_cohesion: 'Grup Bütünlüğü (Cohesion)',
     time_efficiency: 'Zaman Verimliliği (Time)',
     threat_exposure: 'Tehdit Maruziyeti (Threat - COST)',
+    survival: 'Hayatta Kalma (Survival)',
+    group_preservation: 'Grubu Koruma (Group Preservation)',
+    identity_certainty: 'Kimlik Kesinliği (Identity Certainty)',
+    system_stability: 'Sistem Kararlılığı (System Stability)',
+    ethical_cost: 'Etik Maliyet (COST)',
+    failure_risk: 'Başarısızlık Riski (COST)',
   };
 
   const [weights, setWeights] = useState<Record<string, number>>(defaultWeights);
@@ -43,24 +66,37 @@ export const SensitivityPanel: React.FC<SensitivityPanelProps> = ({
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const runAnalysis = async (currentWeights: Record<string, number>) => {
+  // Out-of-order responses must never overwrite the newest slider result.
+  const requestVersion = useRef(0);
+  const runAnalysis = useCallback(async (currentWeights: Record<string, number>) => {
+    const version = ++requestVersion.current;
     setLoading(true);
     setError(null);
     try {
       const res = await api.runSensitivity(sessionId, sceneId, currentWeights);
-      setResult(res);
-    } catch (err: any) {
-      setError(err.message || 'Duyarlılık analizi hesaplanamadı.');
+      if (version === requestVersion.current) setResult(res);
+    } catch (err: unknown) {
+      if (version === requestVersion.current) {
+        setError(err instanceof Error ? err.message : 'Duyarlılık analizi hesaplanamadı.');
+        setResult(null);
+      }
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
-  };
+  }, [sessionId, sceneId]);
 
+  // Always call Hooks in the same order, even while the modal is closed.
   useEffect(() => {
-    if (isOpen) {
-      runAnalysis(weights);
+    if (!isOpen) {
+      ++requestVersion.current;
+      return;
     }
-  }, [isOpen]);
+    const reset = { ...defaultWeights };
+    setWeights(reset);
+    setResult(null);
+    void runAnalysis(reset);
+    return () => { ++requestVersion.current; };
+  }, [isOpen, defaultWeights, runAnalysis]);
 
   const handleSliderChange = (criterionKey: string, newValue: number) => {
     const updated = { ...weights, [criterionKey]: newValue };
@@ -75,6 +111,8 @@ export const SensitivityPanel: React.FC<SensitivityPanelProps> = ({
 
   // Calculate sum for normalization display
   const sumWeights = Object.values(weights).reduce((a, b) => a + b, 0);
+
+  if (!isOpen) return null;
 
   return (
     <div
@@ -172,7 +210,7 @@ export const SensitivityPanel: React.FC<SensitivityPanelProps> = ({
               cursor: 'pointer',
             }}
           >
-            Varsayılan AHP Ağırlıklarına Sıfırla
+            {isFinalTopsis ? 'Varsayılan Final Ağırlıklarına Sıfırla' : 'Varsayılan AHP Ağırlıklarına Sıfırla'}
           </button>
           {loading && (
             <span style={{ fontSize: '0.75rem', color: '#c4b5fd' }} className="font-mono">

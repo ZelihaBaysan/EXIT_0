@@ -114,10 +114,20 @@ def run_sensitivity_analysis(session_id: str, payload: SensitivityRequest, db: S
         raise HTTPException(status_code=404, detail="Sahne bulunamadı.")
 
     is_final_topsis = scene.decision_method == "FINAL_TOPSIS"
+    if scene.decision_method not in ("TOPSIS", "FINAL_TOPSIS"):
+        raise HTTPException(status_code=400, detail="Bu sahne için TOPSIS duyarlılık analizi uygulanamaz.")
+
+    # Same availability rules as the actual EDEN recommendation.
+    choices_eval = StoryEngine.evaluate_choices_for_scene(db, scene, session)
+    unlocked_choice_ids = {
+        entry["choice_obj"].id for entry in choices_eval if entry["is_available"]
+    }
 
     # Alternatives list with criteria
     alts = []
     for ch in scene.choices:
+        if ch.id not in unlocked_choice_ids:
+            continue
         if is_final_topsis:
             # Final scene choices store criteria in effects_json / separate JSON field via seed
             # Read criteria from choice directly (they may be stored as extra_json or via criteria obj)

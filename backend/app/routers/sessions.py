@@ -19,6 +19,165 @@ from ..config import INITIAL_BAYES_PRIORS
 router = APIRouter(prefix="/api/sessions", tags=["Sessions"])
 
 
+def calculate_final_outcome(session: GameSession, logs: list[DecisionLog]) -> dict:
+    """Summarize story-supported ending facts without changing persisted game state.
+
+    Important: CharacterState.alive describes simulation character status.
+    It does NOT prove physical evacuation. The final scenes currently do not
+    persist per-character evacuation outcomes, so we never invent identities.
+    """
+    companions = sorted(session.character_states, key=lambda cs: cs.character_id)
+    total = len(companions) + 1  # Player + companions (normally 7).
+    ending = session.ending_id
+
+    character_results = [
+        {
+            "code": cs.character.code if cs.character else cs.character_id,
+            "name": cs.character.name if cs.character else cs.character_id,
+            "alive": bool(cs.alive),
+            "injured": bool(cs.injured),
+            "separated": bool(cs.separated),
+            "physically_evacuated": None,
+            "consciousness_preserved": None,
+        }
+        for cs in companions
+    ]
+
+    outcome = {
+        "ending_id": ending,
+        "total_participants": total,
+        "total_companions": len(companions),
+        "living_companions": sum(1 for cs in companions if cs.alive),
+        "injured_companions": sum(1 for cs in companions if cs.alive and cs.injured),
+        "separated_companions": sum(1 for cs in companions if cs.separated),
+        "physical_evacuated_count": None,
+        "physical_evacuated_min": 0,
+        "physical_evacuated_max": total,
+        "not_evacuated_count": None,
+        "simulation_retained_count": None,
+        "consciousness_preserved_count": None,
+        "irreversibly_lost_count": None,
+        "official_records_missing_count": None,
+        "physical_outcome_unknown_count": total,
+        "identity_integrity": "unknown",
+        "characters": character_results,
+        "player": {"name": session.player_name, "physically_evacuated": None},
+        "decision_consequences": [],
+        "notes": [],
+        "source": "Oyun durumları ve scenes.json final anlatıları; fiziksel tahliye kimlikleri DB'de saklanmıyor.",
+    }
+
+    choice_notes = {
+        "med_use_kit": "Aras ilk yardım çantasıyla tedavi edildi.",
+        "med_improvise": "Aras doğaçlama tedavi gördü; yaralanma durumu önemlidir.",
+        "med_leave_behind": "Aras gruptan ayrıldı; bu, öldüğü anlamına gelmez.",
+        "cross_group_rescue": "Deniz'i kurtarmak için grup müdahale etti.",
+        "cross_quick_reach": "Grup hızlı ilerlemeyi tercih etti; Deniz için otomatik ölüm sonucu tanımlı değil.",
+    }
+    outcome["decision_consequences"] = [
+        choice_notes[log.selected_choice_id]
+        for log in logs
+        if log.selected_choice_id in choice_notes
+    ]
+
+    def set_exact_evacuated(count: int) -> None:
+        outcome["physical_evacuated_count"] = count
+        outcome["physical_evacuated_min"] = count
+        outcome["physical_evacuated_max"] = count
+        outcome["not_evacuated_count"] = total - count
+        outcome["physical_outcome_unknown_count"] = 0
+
+    if ending == "ending_priority":
+        if total == 7:
+            set_exact_evacuated(4)
+        outcome["player"]["physically_evacuated"] = True
+        outcome["notes"].append(
+            "Anlatı yedi kişiden dördünün kurtarıldığını söylüyor; "
+            "diğer üç kişi otomatik olarak ölü kabul edilmez. "
+            "Kurtarılan dört kişinin kimlikleri veri modelinde belirtilmemiştir."
+        )
+    elif ending == "ending_safe_forever":
+        set_exact_evacuated(0)
+        outcome["simulation_retained_count"] = total
+        outcome["consciousness_preserved_count"] = total
+        outcome["irreversibly_lost_count"] = 0
+        for person in character_results:
+            person["physically_evacuated"] = False
+            person["consciousness_preserved"] = True
+        outcome["player"].update({"physically_evacuated": False})
+        outcome["notes"].append(
+            "Sığınak simülasyonunda kalmak fiziksel tahliye değildir; "
+            "anlatıya göre bilinçler silinmiyor."
+        )
+    elif ending == "ending_merge":
+        # The scene describes everyone in a real lab, but an earlier
+        # separation or death is not explicitly resolved by the story.
+        outcome["identity_integrity"] = "compromised"
+        outcome["player"]["physically_evacuated"] = True
+        if all(cs.alive and not cs.separated for cs in companions):
+            set_exact_evacuated(total)
+            for person in character_results:
+                person["physically_evacuated"] = True
+            outcome["notes"].append(
+                "Hikâyede herkes fiziksel laboratuvarda hayatta görünüyor; "
+                "ancak birleşen bellekler nedeniyle kimlik bütünlüğü bozulmuştur."
+            )
+        else:
+            outcome["physical_evacuated_min"] = 1
+            outcome["physical_outcome_unknown_count"] = max(0, total - 1)
+            outcome["notes"].append(
+                "Hikâye herkesin laboratuvarda göründüğünü söylüyor, fakat "
+                "önceki ayrılma/kayıp durumu nasıl çözüldüğü anlatılmıyor. "
+                "Bu nedenle toplam fiziksel tahliye sayısı kesinleştirilemiyor."
+            )
+    elif ending == "ending_purge":
+        outcome["physical_evacuated_min"] = 1  # The player wakes in the lab.
+        outcome["physical_outcome_unknown_count"] = max(0, total - 1)
+        outcome["official_records_missing_count"] = 2 if total == 7 else None
+        outcome["identity_integrity"] = "records_erased_or_unverified"
+        outcome["player"]["physically_evacuated"] = True
+        outcome["notes"].append(
+            "Anlatıdaki fotoğrafta beş kişi var ve iki kişinin resmî kaydı yok. "
+            "Bu, fiziksel olarak yalnızca beş kişinin kurtulduğuna ya da "
+            "iki kişinin kesin öldüğüne kanıt değildir."
+        )
+    elif ending == "ending_true":
+        outcome["physical_evacuated_min"] = 1  # The player wakes in the lab.
+        outcome["physical_outcome_unknown_count"] = max(0, total - 1)
+        outcome["consciousness_preserved_count"] = total
+        outcome["player"]["physically_evacuated"] = True
+        for person in character_results:
+            person["consciousness_preserved"] = True
+        outcome["notes"].append(
+            "Protokol Sıfır bilinçleri silmeden karantinaya alır. "
+            "Oyuncu fiziksel laboratuvarda uyanır; diğerlerinin fiziksel "
+            "tahliyesinin tamamlandığı anlatıda kesinleşmez."
+        )
+    elif ending == "game_over_00" or session.status == "GAME_OVER":
+        outcome["notes"].append(
+            "Simülasyon çöktü; bağlantı kesildi. Bu durum bütün katılımcıların "
+            "öldüğünü veya fiziksel olarak kurtarıldığını kanıtlamaz."
+        )
+    else:
+        outcome["notes"].append("Oturum bitmedi veya tanınan bir final seçilmedi.")
+
+    if any(cs.separated for cs in companions):
+        outcome["notes"].append(
+            "Önceki kararlarda gruptan ayrılan karakterler var. "
+            "Final anlatısı onların yeniden gruba katıldığını ayrıca doğrulamadığı "
+            "için kişi bazında kurtuluş ataması yapılmamıştır."
+        )
+    if any(not cs.alive for cs in companions) and ending in {
+        "ending_safe_forever", "ending_merge", "ending_true"
+    }:
+        outcome["notes"].append(
+            "Dikkat: Önceki karakter durumu ile finalin 'herkes' ifadesi çelişebilir. "
+            "Bu tutarsızlık, sahne etkileri düzeyinde ayrıca çözülmelidir."
+        )
+
+    return outcome
+
+
 def format_session_state(session: GameSession) -> SessionStateResponse:
     bayes_dict = json.loads(session.bayes_posterior_json) if session.bayes_posterior_json else INITIAL_BAYES_PRIORS
 
@@ -216,7 +375,7 @@ def get_final_report(session_id: str, db: Session = Depends(get_db)):
 
     regret_analysis = analyze_session_regret(raw_logs_for_regret)
 
-    surviving_chars = sum(1 for cs in session.character_states if cs.alive and not cs.separated)
+    surviving_chars = sum(1 for cs in session.character_states if cs.alive)
     separated_chars = sum(1 for cs in session.character_states if cs.separated)
     total_chars = len(session.character_states)
 
@@ -259,6 +418,7 @@ def get_final_report(session_id: str, db: Session = Depends(get_db)):
         surviving_characters_count=surviving_chars,
         separated_characters_count=separated_chars,
         total_characters_count=total_chars,
+        final_outcome=calculate_final_outcome(session, logs),
         evidence_collected_count=len(session.evidence),
         final_stats=final_stats,
         method_usage_counts=method_counts,

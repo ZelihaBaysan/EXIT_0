@@ -1,3 +1,4 @@
+
 from typing import List, Dict, Optional, Any
 from pydantic import BaseModel, Field
 from datetime import datetime
@@ -43,7 +44,11 @@ class SceneResponse(BaseModel):
 
 class SessionCreateRequest(BaseModel):
     player_name: str = "Subject 07"
-    risk_attitude_alpha: float = Field(default=0.5, ge=0.0, le=1.0)
+    risk_attitude_alpha: float = Field(
+        default=0.5,
+        ge=0.0,
+        le=1.0
+    )
 
 
 class CharacterStateSchema(BaseModel):
@@ -207,21 +212,35 @@ class FinalReportResponse(BaseModel):
     session_id: str
     player_name: str
     status: str
+
     ending_id: Optional[str] = None
     ending_title: Optional[str] = None
     ending_description: Optional[str] = None
+
     total_decisions: int
     recommendations_followed: int
     recommendations_rejected: int
     dss_adherence_percentage: float
+
     average_regret: float
     highest_regret_decision: Optional[Dict[str, Any]] = None
+
+    # Character survival statistics
     surviving_characters_count: int
     separated_characters_count: int = 0
     total_characters_count: int
+
+    # Detailed ending outcomes
+    # Will contain evacuation, consciousness,
+    # simulation retention and loss information.
+    final_outcome: Optional[Dict[str, Any]] = None
+
     evidence_collected_count: int
+
     final_stats: Dict[str, float]
     method_usage_counts: Dict[str, int]
     bayes_final_posterior: Dict[str, float]
+
     decision_timeline: List[Dict[str, Any]] = []
+
     academic_disclaimer: str

@@ -299,6 +299,7 @@ export const GamePage: React.FC<GamePageProps> = ({
         onClose={() => setIsSensitivityOpen(false)}
         sessionId={session.id}
         sceneId={scene.id}
+        method={analysis?.method ?? scene.decision_method}
       />
 
       <CharacterStatus

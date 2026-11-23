@@ -252,9 +252,9 @@ def test_six_companions_initialized_at_session_start(db):
 
 def test_final_report_separates_alive_from_separated(db):
     """
-    final-report endpoint must report surviving_characters_count (alive & not separated)
+    final-report endpoint must report surviving_characters_count (all alive characters)
     separately from separated_characters_count.
-    When 1 char is separated, surviving must be 5, separated must be 1.
+    When 1 char is separated but alive, surviving must be 6, separated must be 1.
     """
     sess = StoryEngine.create_session(db, player_name="SepTest", risk_attitude_alpha=0.5)
     db.track(sess)
@@ -278,8 +278,8 @@ def test_final_report_separates_alive_from_separated(db):
     data = resp.json()
 
     if aras_char:
-        assert data["surviving_characters_count"] == 5, (
-            f"Expected 5 survivors (Aras separated), got {data['surviving_characters_count']}"
+        assert data["surviving_characters_count"] == 6, (
+            f"Expected 6 alive characters (Aras is separated, not dead), got {data['surviving_characters_count']}"
         )
         assert data["separated_characters_count"] == 1, (
             f"Expected 1 separated, got {data['separated_characters_count']}"
@@ -378,8 +378,12 @@ def test_final_topsis_sensitivity_uses_final_criteria(db):
     data = resp.json()
 
     assert data["scene_id"] == "control_final_dss_02"
-    assert len(data["original_ranking"]) == 5, "Should have 5 final alternatives"
-    assert len(data["modified_ranking"]) == 5
+    # Fresh session lacks the evidence/flags needed to unlock True Ending.
+    # EDEN and sensitivity must evaluate the same 4 available final choices.
+    assert len(data["original_ranking"]) == 4
+    assert len(data["modified_ranking"]) == 4
+    assert "choice_ending_true" not in [r["choice_id"] for r in data["original_ranking"]]
+    assert "choice_ending_true" not in [r["choice_id"] for r in data["modified_ranking"]]
 
 
 def test_normal_topsis_sensitivity_unaffected(db):

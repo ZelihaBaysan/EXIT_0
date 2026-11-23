@@ -179,6 +179,41 @@ export interface AHPResponse {
   warning?: string;
 }
 
+/** Detailed narrative ending summary from backend calculate_final_outcome(). */
+export interface FinalOutcomeCharacter {
+  code: string;
+  name: string;
+  alive: boolean;
+  injured: boolean;
+  separated: boolean;
+  physically_evacuated: boolean | null;
+  consciousness_preserved: boolean | null;
+}
+
+export interface FinalOutcome {
+  ending_id: string | null;
+  total_participants: number;
+  total_companions: number;
+  living_companions: number;
+  injured_companions: number;
+  separated_companions: number;
+  physical_evacuated_count: number | null;
+  physical_evacuated_min: number;
+  physical_evacuated_max: number;
+  not_evacuated_count: number | null;
+  simulation_retained_count: number | null;
+  consciousness_preserved_count: number | null;
+  irreversibly_lost_count: number | null;
+  official_records_missing_count: number | null;
+  physical_outcome_unknown_count: number;
+  identity_integrity: string;
+  characters: FinalOutcomeCharacter[];
+  player: { name: string; physically_evacuated: boolean | null };
+  decision_consequences: string[];
+  notes: string[];
+  source: string;
+}
+
 export interface FinalReportResponse {
   session_id: string;
   player_name: string;
@@ -193,7 +228,9 @@ export interface FinalReportResponse {
   average_regret: number;
   highest_regret_decision?: Record<string, any>;
   surviving_characters_count: number;
+  separated_characters_count: number;
   total_characters_count: number;
+  final_outcome?: FinalOutcome | null;
   evidence_collected_count: number;
   final_stats: Record<string, number>;
   method_usage_counts: Record<string, number>;

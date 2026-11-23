@@ -166,7 +166,7 @@ export const EdenPanel: React.FC<EdenPanelProps> = ({
         {analysis.explanation.criteria_weights && Object.keys(analysis.explanation.criteria_weights).length > 0 && (
           <div>
             <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '0.4rem' }} className="font-mono">
-              KRİTER AĞIRLIKLARI (AHP ÖNCELİKLERİ)
+              {analysis.method === 'FINAL_TOPSIS' ? 'KRİTER AĞIRLIKLARI (FİNAL)' : 'KRİTER AĞIRLIKLARI (AHP ÖNCELİKLERİ)'}
             </div>
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
               {Object.entries(analysis.explanation.criteria_weights).map(([k, w]) => (
@@ -313,7 +313,7 @@ export const EdenPanel: React.FC<EdenPanelProps> = ({
 
         {/* Footer Actions */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem' }}>
-          {analysis.method === 'TOPSIS' ? (
+          {(analysis.method === 'TOPSIS' || analysis.method === 'FINAL_TOPSIS') ? (
             <button
               onClick={onOpenSensitivity}
               style={{
