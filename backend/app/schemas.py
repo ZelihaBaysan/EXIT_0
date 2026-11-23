@@ -217,6 +217,7 @@ class FinalReportResponse(BaseModel):
     average_regret: float
     highest_regret_decision: Optional[Dict[str, Any]] = None
     surviving_characters_count: int
+    separated_characters_count: int = 0
     total_characters_count: int
     evidence_collected_count: int
     final_stats: Dict[str, float]

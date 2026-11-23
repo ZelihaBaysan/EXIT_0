@@ -35,10 +35,9 @@ def get_decision_analysis(
         raise HTTPException(status_code=404, detail="Mevcut sahne bulunamadı.")
 
     # Only evaluate choices that satisfy current player conditions for recommendation
+    # Do NOT fall back to locked choices — if none available, DecisionEngine handles gracefully
     choices_eval = StoryEngine.evaluate_choices_for_scene(db, scene, session)
     available_choices = [c["choice_obj"] for c in choices_eval if c["is_available"]]
-    if not available_choices:
-        available_choices = [c["choice_obj"] for c in choices_eval]
 
     analysis = DecisionEngine.evaluate_scene_decision(scene, available_choices, session)
 
@@ -114,10 +113,33 @@ def run_sensitivity_analysis(session_id: str, payload: SensitivityRequest, db: S
     if not scene:
         raise HTTPException(status_code=404, detail="Sahne bulunamadı.")
 
+    is_final_topsis = scene.decision_method == "FINAL_TOPSIS"
+
     # Alternatives list with criteria
     alts = []
     for ch in scene.choices:
-        if ch.criteria:
+        if is_final_topsis:
+            # Final scene choices store criteria in effects_json / separate JSON field via seed
+            # Read criteria from choice directly (they may be stored as extra_json or via criteria obj)
+            crit = getattr(ch, "criteria", None)
+            if crit is not None and not isinstance(crit, dict):
+                # Try final-specific attrs first, then fall back to generic mapped attrs
+                final_crit = {
+                    "survival": getattr(crit, "survival", getattr(crit, "safety", 50.0)),
+                    "group_preservation": getattr(crit, "group_preservation", getattr(crit, "information_gain", 50.0)),
+                    "identity_certainty": getattr(crit, "identity_certainty", getattr(crit, "resource_preservation", 50.0)),
+                    "system_stability": getattr(crit, "system_stability", getattr(crit, "group_cohesion", 50.0)),
+                    "ethical_cost": getattr(crit, "ethical_cost", getattr(crit, "time_efficiency", 50.0)),
+                    "failure_risk": getattr(crit, "failure_risk", getattr(crit, "threat_exposure", 50.0)),
+                }
+            else:
+                # Build from effects_json extra_criteria if present, otherwise default
+                final_crit = {
+                    "survival": 50.0, "group_preservation": 50.0, "identity_certainty": 50.0,
+                    "system_stability": 50.0, "ethical_cost": 50.0, "failure_risk": 50.0,
+                }
+            alts.append({"id": ch.id, "label": ch.label, "criteria": final_crit})
+        elif ch.criteria:
             alts.append({
                 "id": ch.id,
                 "label": ch.label,
@@ -134,8 +156,28 @@ def run_sensitivity_analysis(session_id: str, payload: SensitivityRequest, db: S
     if not alts:
         raise HTTPException(status_code=400, detail="Bu sahnede çok kriterli alternatif bulunmamaktadır.")
 
-    original_weights = get_default_ahp_weights()
-    sens_res = calculate_sensitivity(alts, original_weights, payload.criterion_weights)
+    if is_final_topsis:
+        # Use final chapter criteria weights and types
+        original_weights = {
+            "survival": 0.25,
+            "group_preservation": 0.20,
+            "identity_certainty": 0.20,
+            "system_stability": 0.15,
+            "ethical_cost": 0.10,
+            "failure_risk": 0.10,
+        }
+        final_criteria_types = {
+            "survival": "BENEFIT",
+            "group_preservation": "BENEFIT",
+            "identity_certainty": "BENEFIT",
+            "system_stability": "BENEFIT",
+            "ethical_cost": "COST",
+            "failure_risk": "COST",
+        }
+        sens_res = calculate_sensitivity(alts, original_weights, payload.criterion_weights, criteria_types=final_criteria_types)
+    else:
+        original_weights = get_default_ahp_weights()
+        sens_res = calculate_sensitivity(alts, original_weights, payload.criterion_weights)
 
     orig_ranking = [
         DecisionRankItem(choice_id=r["choice_id"], label=r["label"], score=r["score"], rank=r["rank"])

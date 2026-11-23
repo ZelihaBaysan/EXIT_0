@@ -209,10 +209,9 @@ class StoryEngine:
             raise ValueError(f"Choice is locked: {lock_reason}")
 
         # Compute DSS analysis for available choices at this moment
+        # Only pass truly available (unlocked) choices to DSS — no fallback to locked ones
         choices_eval = cls.evaluate_choices_for_scene(db, current_scene, session)
         available_choices = [c["choice_obj"] for c in choices_eval if c["is_available"]]
-        if not available_choices:
-            available_choices = [c["choice_obj"] for c in choices_eval]
         dss_analysis = DecisionEngine.evaluate_scene_decision(current_scene, available_choices, session)
 
         rec_choice_id = dss_analysis.get("recommended_choice_id")
@@ -333,7 +332,10 @@ class StoryEngine:
 
         next_scene = db.query(Scene).filter(Scene.id == next_scene_id).first()
         if next_scene and next_scene.is_ending:
-            session.status = "COMPLETED"
+            # GAME_OVER status must NOT be overwritten — game_over_00 is an ending
+            # but the session failed; only set COMPLETED for real story endings
+            if session.status != "GAME_OVER":
+                session.status = "COMPLETED"
             session.ending_id = next_scene.id
 
         session.current_scene_id = next_scene_id

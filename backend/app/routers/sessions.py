@@ -216,7 +216,8 @@ def get_final_report(session_id: str, db: Session = Depends(get_db)):
 
     regret_analysis = analyze_session_regret(raw_logs_for_regret)
 
-    surviving_chars = sum(1 for cs in session.character_states if cs.alive)
+    surviving_chars = sum(1 for cs in session.character_states if cs.alive and not cs.separated)
+    separated_chars = sum(1 for cs in session.character_states if cs.separated)
     total_chars = len(session.character_states)
 
     ending_scene = db.query(Scene).filter(Scene.id == session.ending_id).first() if session.ending_id else None
@@ -256,6 +257,7 @@ def get_final_report(session_id: str, db: Session = Depends(get_db)):
         average_regret=regret_analysis["average_regret"],
         highest_regret_decision=regret_analysis["highest_regret_decision"],
         surviving_characters_count=surviving_chars,
+        separated_characters_count=separated_chars,
         total_characters_count=total_chars,
         evidence_collected_count=len(session.evidence),
         final_stats=final_stats,
