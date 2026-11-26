@@ -107,23 +107,26 @@ def seed_scenes(db: Session):
 
     for sc_data in data:
         sc = db.query(Scene).filter(Scene.id == sc_data["id"]).first()
-        if not sc:
-            sc = Scene(
-                id=sc_data["id"],
-                chapter=sc_data.get("chapter", 0),
-                title=sc_data["title"],
-                subtitle=sc_data.get("subtitle"),
-                narrative=sc_data["narrative"],
-                speaker=sc_data.get("speaker"),
-                zone=sc_data.get("zone", "Default Zone"),
-                background_key=sc_data.get("background_key", "env-orientation"),
-                scene_type=sc_data.get("scene_type", "DECISION"),
-                decision_method=sc_data.get("decision_method", "TOPSIS"),
-                is_ending=sc_data.get("is_ending", False),
-                order_hint=sc_data.get("order_hint", 0),
-            )
+        values = dict(
+            chapter=sc_data.get("chapter", 0),
+            title=sc_data["title"],
+            subtitle=sc_data.get("subtitle"),
+            narrative=sc_data["narrative"],
+            speaker=sc_data.get("speaker"),
+            zone=sc_data.get("zone", "Default Zone"),
+            background_key=sc_data.get("background_key", "env-orientation"),
+            scene_type=sc_data.get("scene_type", "DECISION"),
+            decision_method=sc_data.get("decision_method", "TOPSIS"),
+            is_ending=sc_data.get("is_ending", False),
+            order_hint=sc_data.get("order_hint", 0),
+        )
+        if sc is None:
+            sc = Scene(id=sc_data["id"], **values)
             db.add(sc)
             db.flush()
+        else:
+            for key, value in values.items():
+                setattr(sc, key, value)
 
         for ch_data in sc_data.get("choices", []):
             ch = db.query(Choice).filter(Choice.id == ch_data["id"]).first()
@@ -136,23 +139,26 @@ def seed_scenes(db: Session):
             if isinstance(probs_str, (dict, list)):
                 probs_str = json.dumps(probs_str)
 
-            if not ch:
-                ch = Choice(
-                    id=ch_data["id"],
-                    scene_id=sc.id,
-                    label=ch_data["label"],
-                    description=ch_data.get("description"),
-                    next_scene_id=ch_data.get("next_scene_id"),
-                    order_index=ch_data.get("order_index", 0),
-                    conditions_json=cond_str,
-                    effects_json=eff_str,
-                    outcome_text=ch_data.get("outcome_text"),
-                    hidden_until_available=ch_data.get("hidden_until_available", False),
-                    payoff_matrix_json=payoffs_str,
-                    state_probabilities_json=probs_str,
-                )
+            values = dict(
+                scene_id=sc.id,
+                label=ch_data["label"],
+                description=ch_data.get("description"),
+                next_scene_id=ch_data.get("next_scene_id"),
+                order_index=ch_data.get("order_index", 0),
+                conditions_json=cond_str,
+                effects_json=eff_str,
+                outcome_text=ch_data.get("outcome_text"),
+                hidden_until_available=ch_data.get("hidden_until_available", False),
+                payoff_matrix_json=payoffs_str,
+                state_probabilities_json=probs_str,
+            )
+            if ch is None:
+                ch = Choice(id=ch_data["id"], **values)
                 db.add(ch)
                 db.flush()
+            else:
+                for key, value in values.items():
+                    setattr(ch, key, value)
 
             # Choice criteria
             if "criteria" in ch_data and ch_data["criteria"]:

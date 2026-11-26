@@ -96,7 +96,7 @@ export const EdenPanel: React.FC<EdenPanelProps> = ({
           "Sistem karar vericiyi destekler; karar vericinin yerine karar vermez." Karar verici herhangi bir seçeneği tercih etmekte tamamen özgürdür.
         </div>
 
-        {/* SHOWCASE 1: Dynamic Invalidation Notice */}
+        {/* Dynamic Invalidation Notice */}
         {analysis.dynamic_notice && (
           <div
             style={{

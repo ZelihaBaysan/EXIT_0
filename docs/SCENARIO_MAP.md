@@ -40,7 +40,7 @@ graph TD
 
     subgraph Chapter 6: False Assembly Area
         A1[assembly_01: Güvenli Toplanma Alanı 04]
-        A2[assembly_02: SHOWCASE 1: looped_safe_zone & Öneri İptali]
+        A2[assembly_02: looped_safe_zone & Öneri İptali]
         A3[maintenance_01: Döngüden Kaçış]
     end
 
@@ -50,14 +50,14 @@ graph TD
     end
 
     subgraph Chapter 8: Archive of Routes
-        AR1[archive_01: Rotalar Arşivi - SHOWCASE 2: WHAT-IF]
+        AR1[archive_01: Rotalar Arşivi - WHAT-IF]
         AR2[archive_protocol_02: PROTOKOL SIFIR Kanıtı Keşfi]
         AR3[archive_regret_03: Pişmanlık ve Zaman Çizgisi Kararı]
     end
 
     subgraph Chapter 9: Control Room 0
         CR1[control_01: AEGIS Ana Çekirdeği]
-        CR2[control_final_dss_02: SHOWCASE 3: FINAL TOPSIS Canlı Ağırlıklandırma]
+        CR2[control_final_dss_02: FINAL TOPSIS Canlı Ağırlıklandırma]
     end
 
     subgraph Endings: Nihai Sonlar
@@ -82,7 +82,11 @@ graph TD
     T4 --> C1
 
     C1 --> C2
-    C2 --> ST1
+    C2 --> DB[Çağrı kulübesi]
+    DB --> DC[Nöbetçinin sorusu]
+    DB --> DR[Nakil rampası]
+    DC --> DR
+    DR --> ST1
 
     ST1 -->|Kontrol Odası| ST2
     ST1 -->|Tünel / Raylar| M1
@@ -93,27 +97,44 @@ graph TD
     M1 -->|Güvenlik Teyidi| M2
     M1 -->|Tahliye / Koridor| M3
     M2 --> M3
-    M3 --> A1
+    M3 --> SL[Sığınak kabul salonu]
+    SL --> SR[Kayıt cihazı]
+    SL --> SB[İlk kabul defteri]
+    SL --> A1
+    SR --> SB
+    SR --> A1
+    SB --> A1
 
     A1 --> A2
     A2 --> MN1
     MN1 --> MN2
-    MN2 --> AR1
+    MN1 --> AV[Gece vardiyası]
+    MN2 --> AV
+    AV --> AS[Vardiya saati]
+    AV --> AC[Devir izinleri]
+    AS --> AC
+    AS --> AR1
+    AC --> AR1
 
     AR1 --> AR2
     AR1 --> AR3
     AR2 --> AR3
-    AR3 --> CR1
+    AR3 --> RA[Yedi yatağa beş onay]
+    RA --> RD[Son servis penceresi]
+    RD -->|Kayıtları doğrula veya sevki ertele| CR1
+    RD -->|Beş yatağı hemen sevk et| ER[Beş kişilik sevk]
+
+    RD -->|Dört belge ile dış ekibe devir| EH[Yedi kişi tahliye]
 
     CR1 --> CR2
 
-    CR2 -->|Ağırlık: Kimlik Kesinliği & Sistem Kararlılığı| E1
-    CR2 -->|Ağırlık: Grubu Koruma & Düşük Risk| E2
-    CR2 -->|Ağırlık: Hayatta Kalma & Çoklu Hat| E3
-    CR2 -->|Ağırlık: Kanonik Tasfiye| E4
-    CR2 -->|Protokol Sıfır + Bilgi >= 65| E5
+    CR2 -->|Öncelikli tahliye| E1
+    CR2 -->|Sığınak dalını dondur| E2
+    CR2 -->|Bilinçleri birleştir| E3
+    CR2 -->|Kanonik hattı seç| E4
+    CR2 -->|Protokol Sıfır koşulları sağlanırsa| E5
 
-    S1 -.->|Sağlık <= 0 VEYA Stabilite <= 0| E_GO
-    C1 -.->|Sağlık <= 0 VEYA Stabilite <= 0| E_GO
-    A2 -.->|Sağlık <= 0 VEYA Stabilite <= 0| E_GO
+    AR3 -.->|Dalı yeniden yazarken kararlılık tükenir| E_GO
 ```
+
+Kontrol odasında ağırlıklar EDEN’in sıralamasını değiştirir. Açık alternatifler arasından son kararı oyuncu verir.

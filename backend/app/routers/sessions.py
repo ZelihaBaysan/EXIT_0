@@ -2,7 +2,7 @@ import json
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from ..database import get_db
-from ..models import GameSession, DecisionLog, CharacterState, SessionItem, SessionEvidence, SessionFlag, Scene
+from ..models import GameSession, DecisionLog, Scene
 from ..schemas import (
     SessionCreateRequest,
     SessionStateResponse,
@@ -68,11 +68,12 @@ def calculate_final_outcome(session: GameSession, logs: list[DecisionLog]) -> di
     }
 
     choice_notes = {
+        "ramp_reunite": "Selin hastane rampasını açtırdı ve Aras yaralı olarak ekibe geri döndü.",
         "med_use_kit": "Aras ilk yardım çantasıyla tedavi edildi.",
         "med_improvise": "Aras doğaçlama tedavi gördü; yaralanma durumu önemlidir.",
         "med_leave_behind": "Aras gruptan ayrıldı; bu, öldüğü anlamına gelmez.",
         "cross_group_rescue": "Deniz'i kurtarmak için grup müdahale etti.",
-        "cross_quick_reach": "Grup hızlı ilerlemeyi tercih etti; Deniz için otomatik ölüm sonucu tanımlı değil.",
+        "cross_quick_reach": "Deniz’i tek başına yukarı çektin. Omzun yaralandı.",
     }
     outcome["decision_consequences"] = [
         choice_notes[log.selected_choice_id]
@@ -87,7 +88,22 @@ def calculate_final_outcome(session: GameSession, logs: list[DecisionLog]) -> di
         outcome["not_evacuated_count"] = total - count
         outcome["physical_outcome_unknown_count"] = 0
 
-    if ending == "ending_priority":
+    if ending in {"ending_relay", "ending_handoff"}:
+        rescued = 1  # The player wakes in the receiving ward.
+        outcome["player"]["physically_evacuated"] = True
+        for person in character_results:
+            person["physically_evacuated"] = person["alive"]
+            person["consciousness_preserved"] = person["alive"]
+            rescued += int(person["alive"])
+        set_exact_evacuated(rescued)
+        outcome["irreversibly_lost_count"] = total - rescued
+        outcome["consciousness_preserved_count"] = rescued
+        outcome["simulation_retained_count"] = 0
+        if ending == "ending_relay":
+            outcome["notes"].append("Sevk tutanağı Lara ve Kerem’in yaşamını yitirdiğini doğruluyor.")
+        else:
+            outcome["notes"].append("Dış laboratuvar yedi yatağı tek tek teslim aldı. Yedi katılımcı da uyandı.")
+    elif ending == "ending_priority":
         if total == 7:
             set_exact_evacuated(4)
         outcome["player"]["physically_evacuated"] = True
@@ -110,26 +126,15 @@ def calculate_final_outcome(session: GameSession, logs: list[DecisionLog]) -> di
             "anlatıya göre bilinçler silinmiyor."
         )
     elif ending == "ending_merge":
-        # The scene describes everyone in a real lab, but an earlier
-        # separation or death is not explicitly resolved by the story.
         outcome["identity_integrity"] = "compromised"
         outcome["player"]["physically_evacuated"] = True
-        if all(cs.alive and not cs.separated for cs in companions):
-            set_exact_evacuated(total)
-            for person in character_results:
-                person["physically_evacuated"] = True
-            outcome["notes"].append(
-                "Hikâyede herkes fiziksel laboratuvarda hayatta görünüyor; "
-                "ancak birleşen bellekler nedeniyle kimlik bütünlüğü bozulmuştur."
-            )
-        else:
-            outcome["physical_evacuated_min"] = 1
-            outcome["physical_outcome_unknown_count"] = max(0, total - 1)
-            outcome["notes"].append(
-                "Hikâye herkesin laboratuvarda göründüğünü söylüyor, fakat "
-                "önceki ayrılma/kayıp durumu nasıl çözüldüğü anlatılmıyor. "
-                "Bu nedenle toplam fiziksel tahliye sayısı kesinleştirilemiyor."
-            )
+        set_exact_evacuated(total)
+        for person in character_results:
+            person["physically_evacuated"] = True
+        outcome["notes"].append(
+            "Nöbetçi yedi yataktan da yanıt aldı. Birleştirme sırasında farklı "
+            "dallardaki anılar birbirine karıştı."
+        )
     elif ending == "ending_purge":
         outcome["physical_evacuated_min"] = 1  # The player wakes in the lab.
         outcome["physical_outcome_unknown_count"] = max(0, total - 1)
@@ -161,7 +166,7 @@ def calculate_final_outcome(session: GameSession, logs: list[DecisionLog]) -> di
     else:
         outcome["notes"].append("Oturum bitmedi veya tanınan bir final seçilmedi.")
 
-    if any(cs.separated for cs in companions):
+    if ending not in {"ending_relay", "ending_handoff", "ending_safe_forever", "ending_merge"} and any(cs.separated for cs in companions):
         outcome["notes"].append(
             "Önceki kararlarda gruptan ayrılan karakterler var. "
             "Final anlatısı onların yeniden gruba katıldığını ayrıca doğrulamadığı "
@@ -426,122 +431,3 @@ def get_final_report(session_id: str, db: Session = Depends(get_db)):
         decision_timeline=timeline,
         academic_disclaimer=disclaimer,
     )
-
-
-@router.post("/demo/{scenario}", response_model=SessionStateResponse)
-def create_demo_session(scenario: str, db: Session = Depends(get_db)):
-    """
-    Creates an instructor/presenter showcase session pre-seeded at a critical checkpoint.
-    Supported scenarios: 'assembly' (Showcase 1), 'archive' (Showcase 2), 'control' (Showcase 3),
-                         'school', 'bell', 'city'.
-    """
-    from ..models import Item, Evidence, SessionItem, SessionEvidence, SessionFlag, DecisionLog
-    from ..services.bayes import update_bayes_posterior
-    from ..config import INITIAL_BAYES_PRIORS
-
-    session = StoryEngine.create_session(db, player_name="Instructor Demo", risk_attitude_alpha=0.5)
-
-    def add_item(code: str):
-        it = db.query(Item).filter(Item.code == code).first()
-        if it and not any(si.item_id == it.id for si in session.items):
-            db.add(SessionItem(session_id=session.id, item_id=it.id, quantity=1))
-
-    def add_evidence(code: str):
-        ev = db.query(Evidence).filter(Evidence.code == code).first()
-        if ev and not any(se.evidence_id == ev.id for se in session.evidence):
-            db.add(SessionEvidence(session_id=session.id, evidence_id=ev.id, discovered_at_scene="demo_setup"))
-            if ev.likelihoods_json:
-                try:
-                    curr_post = json.loads(session.bayes_posterior_json) if session.bayes_posterior_json else INITIAL_BAYES_PRIORS
-                    liks = json.loads(ev.likelihoods_json)
-                    session.bayes_posterior_json = json.dumps(update_bayes_posterior(curr_post, liks))
-                except Exception:
-                    pass
-
-    def set_flag(key: str, val: str):
-        db.add(SessionFlag(session_id=session.id, key=key, value=val))
-
-    if scenario == "assembly":
-        # Showcase 1: Assembly Area
-        session.current_scene_id = "assembly_01"
-        session.information = 55.0
-        session.health = 90.0
-        session.resources = 45.0
-        add_item("flashlight")
-        add_item("first_aid_kit")
-        add_item("access_card")
-        add_evidence("conflicting_map")
-        add_evidence("duplicate_on_cctv")
-
-    elif scenario == "archive":
-        # Showcase 2: Archive What-If
-        session.current_scene_id = "archive_01"
-        session.information = 72.0
-        session.health = 85.0
-        session.group_cohesion = 68.0
-        add_item("flashlight")
-        add_item("first_aid_kit")
-        add_item("access_card")
-        add_item("maintenance_key")
-        add_evidence("conflicting_map")
-        add_evidence("duplicate_on_cctv")
-        add_evidence("exit0_not_physical")
-        add_evidence("looped_safe_zone")
-        add_evidence("residual_future_statement")
-        set_flag("residual_protocol_understood", "true")
-        set_flag("archive_accessed", "true")
-
-        # Seed realistic past decision logs for What-if demonstration
-        sample_logs = [
-            ("orientation_00", "orient_proceed", "orient_proceed", "TOPSIS", 0.78, 0.78, 0.0, True),
-            ("school_01", "school_follow_exit", "school_inspect_map", "TOPSIS", 0.66, 0.78, 0.12, False),
-            ("school_bell_02", "bell_freeze", "bell_freeze", "HURWICZ", 65.0, 65.0, 0.0, True),
-            ("triage_01", "triage_security_cctv", "triage_security_cctv", "TOPSIS", 0.74, 0.74, 0.0, True),
-            ("city_01", "city_follow_sign", "city_follow_sign", "EXPECTED_VALUE", 59.0, 59.0, 0.0, True),
-            ("station_01", "station_search_control", "station_search_control", "TOPSIS", 0.82, 0.82, 0.0, True),
-        ]
-        for sc_id, sel_id, rec_id, meth, sel_sc, rec_sc, reg, fol in sample_logs:
-            db.add(DecisionLog(
-                session_id=session.id,
-                scene_id=sc_id,
-                selected_choice_id=sel_id,
-                recommended_choice_id=rec_id,
-                method_used=meth,
-                selected_score=sel_sc,
-                recommended_score=rec_sc,
-                regret=reg,
-                followed_recommendation=fol,
-                ranking_json=json.dumps([{"choice_id": sel_id, "label": sel_id, "score": sel_sc, "rank": 1}]),
-                explanation_json=json.dumps({"summary": "Örnek KDS analizi.", "advantages": [], "disadvantages": []}),
-                state_before_json=json.dumps({"health": 90, "information": 30, "resources": 35}),
-                state_after_json=json.dumps({"health": 88, "information": 45, "resources": 32}),
-            ))
-
-    elif scenario == "control":
-        # Showcase 3: Final Control Room
-        session.current_scene_id = "control_final_dss_02"
-        session.information = 80.0
-        session.health = 80.0
-        session.group_cohesion = 65.0
-        add_item("admin_card")
-        add_item("battery_pack")
-        add_item("first_aid_kit")
-        add_evidence("conflicting_map")
-        add_evidence("duplicate_on_cctv")
-        add_evidence("exit0_not_physical")
-        add_evidence("looped_safe_zone")
-        add_evidence("protocol_zero")
-        add_evidence("residual_future_statement")
-        set_flag("residual_protocol_understood", "true")
-        set_flag("archive_accessed", "true")
-
-    elif scenario == "school":
-        session.current_scene_id = "school_01"
-    elif scenario == "bell":
-        session.current_scene_id = "school_bell_02"
-    elif scenario == "city":
-        session.current_scene_id = "city_01"
-
-    db.commit()
-    db.refresh(session)
-    return format_session_state(session)

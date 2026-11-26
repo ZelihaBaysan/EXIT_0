@@ -102,5 +102,70 @@
       "participant_action": 0.05,
       "instruction_system_error": 0.95
     }
+  },
+  {
+    "id": "ev_relay_clock_offset",
+    "code": "relay_clock_offset",
+    "title": "İmzalı vardiya saat farkı",
+    "description": "Lara ve Kerem’in yatak saatleri ile bileklik saatleri arasındaki farkı doğrulayan kayıt.",
+    "likelihoods": {
+      "environmental_corruption": 0.35,
+      "residual_entity": 0.12,
+      "false_safe_zone": 0.1,
+      "participant_action": 0.2,
+      "instruction_system_error": 0.82
+    }
+  },
+  {
+    "id": "ev_duty_callback",
+    "code": "duty_callback",
+    "title": "Doğrulanmış nöbetçi çağrısı",
+    "description": "Anlık soruya dış laboratuvardan gelen yanıt ile imzalı görüşme numarası.",
+    "likelihoods": {
+      "environmental_corruption": 0.15,
+      "residual_entity": 0.1,
+      "false_safe_zone": 0.15,
+      "participant_action": 0.65,
+      "instruction_system_error": 0.25
+    }
+  },
+  {
+    "id": "ev_bed_register",
+    "code": "bed_register",
+    "title": "İlk yatak listesi",
+    "description": "Tatbikat başlamadan imzalanan yedi yatak ve bileklik eşleşmesi.",
+    "likelihoods": {
+      "environmental_corruption": 0.5,
+      "residual_entity": 0.5,
+      "false_safe_zone": 0.5,
+      "participant_action": 0.5,
+      "instruction_system_error": 0.5
+    }
+  },
+  {
+    "id": "ev_repeated_service",
+    "code": "repeated_service",
+    "title": "Tekrarlanan yemek kaydı",
+    "description": "Elektrik kesintisinden sonra aynı konuklar ve aynı ses geri geliyor.",
+    "likelihoods": {
+      "environmental_corruption": 0.45,
+      "residual_entity": 0.3,
+      "false_safe_zone": 0.9,
+      "participant_action": 0.08,
+      "instruction_system_error": 0.4
+    }
+  },
+  {
+    "id": "ev_handoff_consent",
+    "code": "handoff_consent",
+    "title": "İmzalı devir izinleri",
+    "description": "Canlı hat ve ilk yatak listesi doğrulandığında geçerli yedi bireysel izin.",
+    "likelihoods": {
+      "environmental_corruption": 0.5,
+      "residual_entity": 0.5,
+      "false_safe_zone": 0.5,
+      "participant_action": 0.5,
+      "instruction_system_error": 0.5
+    }
   }
 ]

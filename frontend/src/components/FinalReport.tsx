@@ -5,7 +5,6 @@ import { AlertCircle, RotateCcw } from 'lucide-react';
 interface FinalReportProps {
   report: FinalReportResponse;
   onRestart: () => void;
-  onOpenMethodology: () => void;
 }
 
 const panelStyle: React.CSSProperties = {
@@ -104,7 +103,7 @@ function EndingOutcomeSection({ outcome }: { outcome: FinalOutcome }) {
           label="GERİ DÖNDÜRÜLEMEZ KAYIP"
           value={displayCount(outcome.irreversibly_lost_count)}
           accent="#fb7185"
-          note="Belirsiz olması, sıfır kayıp olduğu anlamına gelmez."
+          note={outcome.irreversibly_lost_count === null ? "Bu son için kesin kayıp sayısı bilinmiyor." : undefined}
         />
       </div>
 
@@ -135,7 +134,7 @@ function EndingOutcomeSection({ outcome }: { outcome: FinalOutcome }) {
           <div style={{ padding: '0.75rem', background: 'rgba(6,182,212,0.06)', borderRadius: '5px', border: '1px solid rgba(6,182,212,0.28)' }}>
             <div style={{ fontSize: '0.83rem', fontWeight: 700, color: '#67e8f9' }}>{outcome.player.name} (Oyuncu)</div>
             <div style={{ marginTop: '0.3rem', fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
-              Oyun karakter istatistiklerine ayrı dahil edilir.
+              Tahliye kararını veren katılımcı.
             </div>
             <div style={{ marginTop: '0.3rem', fontSize: '0.74rem', color: '#a5b4fc' }}>
               {personalEvacuation(outcome.player.physically_evacuated)}
@@ -171,7 +170,7 @@ function EndingOutcomeSection({ outcome }: { outcome: FinalOutcome }) {
   );
 }
 
-export const FinalReport: React.FC<FinalReportProps> = ({ report, onRestart, onOpenMethodology }) => {
+export const FinalReport: React.FC<FinalReportProps> = ({ report, onRestart }) => {
   return (
     <div style={{ maxWidth: '920px', margin: '2rem auto', padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }} className="glass-panel">
       <div style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '1rem' }}>
@@ -266,12 +265,6 @@ export const FinalReport: React.FC<FinalReportProps> = ({ report, onRestart, onO
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <button
-          onClick={onOpenMethodology}
-          style={{ padding: '0.65rem 1.25rem', background: 'rgba(255,255,255,0.08)', border: '1px solid var(--border-subtle)', color: 'var(--text-primary)', borderRadius: '6px', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}
-        >
-          KDS Metodoloji İncelemesi &rarr;
-        </button>
         <button
           onClick={onRestart}
           style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.65rem 1.5rem', background: '#0284c7', color: '#ffffff', borderRadius: '6px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer' }}

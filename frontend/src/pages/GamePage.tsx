@@ -10,19 +10,16 @@ import { DecisionHistory } from '../components/DecisionHistory';
 import { WhatIfPanel } from '../components/WhatIfPanel';
 import { SensitivityPanel } from '../components/SensitivityPanel';
 import { CharacterStatus } from '../components/CharacterStatus';
-import { GlitchOverlay } from '../components/GlitchOverlay';
 import { FinalReport } from '../components/FinalReport';
 import { sfx } from '../utils/sfx';
 
 interface GamePageProps {
   initialSession: GameSession;
-  onOpenMethodology: () => void;
   onRestartSession: () => void;
 }
 
 export const GamePage: React.FC<GamePageProps> = ({
   initialSession,
-  onOpenMethodology,
   onRestartSession,
 }) => {
   const [session, setSession] = useState<GameSession>(initialSession);
@@ -47,6 +44,10 @@ export const GamePage: React.FC<GamePageProps> = ({
     try {
       const curScene = await api.getCurrentScene(sessId);
       setScene(curScene);
+      if (curScene.is_ending) {
+        setFinalReport(await api.getFinalReport(sessId));
+        return;
+      }
 
       // Auto-load analysis in background so recommendations are ready
       try {
@@ -202,11 +203,9 @@ export const GamePage: React.FC<GamePageProps> = ({
   if (finalReport) {
     return (
       <div style={{ position: 'relative', minHeight: '100vh', padding: '1rem' }}>
-        <GlitchOverlay />
         <FinalReport
           report={finalReport}
           onRestart={onRestartSession}
-          onOpenMethodology={onOpenMethodology}
         />
       </div>
     );
@@ -215,7 +214,6 @@ export const GamePage: React.FC<GamePageProps> = ({
   if (!scene) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }} className="font-mono">
-        <GlitchOverlay isFlickering />
         SİMÜLASYON BAĞLANTISI KURULUYOR...
       </div>
     );
@@ -233,7 +231,6 @@ export const GamePage: React.FC<GamePageProps> = ({
         margin: '0 auto',
       }}
     >
-      <GlitchOverlay isFlickering={scene.chapter >= 6} />
 
       {/* Main Scene View (approx 70% width on desktop) */}
       <SceneView
@@ -252,7 +249,6 @@ export const GamePage: React.FC<GamePageProps> = ({
         onOpenEvidence={() => setIsEvidenceOpen(true)}
         onOpenHistory={handleOpenHistory}
         onOpenCharacters={() => setIsCharactersOpen(true)}
-        onOpenMethodology={onOpenMethodology}
       />
 
       {/* Modals */}

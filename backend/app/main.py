@@ -12,7 +12,7 @@ if str(BASE_DIR) not in sys.path:
 
 from app.database import engine, Base, SessionLocal
 from app.config import PROJECT_TITLE, ACADEMIC_SUBTITLE
-from app.routers import sessions, scenes, decisions, analysis, methodology
+from app.routers import sessions, scenes, decisions, analysis
 
 
 @asynccontextmanager
@@ -49,7 +49,6 @@ app.include_router(sessions.router)
 app.include_router(scenes.router)
 app.include_router(decisions.router)
 app.include_router(analysis.router)
-app.include_router(methodology.router)
 
 
 @app.get("/api/health")

@@ -137,6 +137,11 @@ class ConditionEvaluator:
             if not char_info.get("alive", True):
                 return False, f"{char_code.capitalize()} hayatta değil."
 
+        if "character_separated" in node:
+            code = node["character_separated"]
+            if not characters.get(code, {}).get("separated", False):
+                return False, f"{code.capitalize()} gruptan ayrı değil."
+
         # 9. character_injured
         if "character_injured" in node:
             char_code = node["character_injured"]

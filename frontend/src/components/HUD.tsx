@@ -12,7 +12,6 @@ import {
   Cpu,
   Archive,
   Search,
-  BookOpen,
   Activity,
   Volume2,
   VolumeX,
@@ -25,7 +24,6 @@ interface HUDProps {
   onOpenEvidence: () => void;
   onOpenHistory: () => void;
   onOpenCharacters: () => void;
-  onOpenMethodology: () => void;
 }
 
 export const HUD: React.FC<HUDProps> = ({
@@ -35,7 +33,6 @@ export const HUD: React.FC<HUDProps> = ({
   onOpenEvidence,
   onOpenHistory,
   onOpenCharacters,
-  onOpenMethodology,
 }) => {
   const [muted, setMuted] = useState<boolean>(sfx.isMuted());
 
@@ -79,14 +76,14 @@ export const HUD: React.FC<HUDProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.75rem' }}>
         <div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', letterSpacing: '0.1em' }} className="font-mono">
-            AEGIS SIMULATION // 2039
+            Tahliye ekibi
           </div>
           <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)' }}>
             {session.player_name}
           </div>
         </div>
         <span className="badge badge-emergency">
-          {session.status}
+          {session.status === 'ACTIVE' ? 'Devam ediyor' : session.status}
         </span>
       </div>
 
@@ -117,7 +114,7 @@ export const HUD: React.FC<HUDProps> = ({
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '0.25rem' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)' }}>
-              <Heart size={14} color="#ef4444" /> SAĞLIK (HEALTH)
+              <Heart size={14} color="#ef4444" /> SAĞLIK
             </span>
             <span className="font-mono" style={{ fontWeight: 600 }}>{Math.round(session.health)}%</span>
           </div>
@@ -136,7 +133,7 @@ export const HUD: React.FC<HUDProps> = ({
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '0.25rem' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)' }}>
-              <Activity size={14} color="#f59e0b" /> STRES (STRESS)
+              <Activity size={14} color="#f59e0b" /> STRES
             </span>
             <span className="font-mono" style={{ fontWeight: 600 }}>{Math.round(session.stress)}%</span>
           </div>
@@ -155,7 +152,7 @@ export const HUD: React.FC<HUDProps> = ({
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '0.25rem' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)' }}>
-              <Zap size={14} color="#38bdf8" /> ENERJİ (ENERGY)
+              <Zap size={14} color="#38bdf8" /> ENERJİ
             </span>
             <span className="font-mono" style={{ fontWeight: 600 }}>{Math.round(session.energy)}%</span>
           </div>
@@ -174,7 +171,7 @@ export const HUD: React.FC<HUDProps> = ({
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '0.25rem' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)' }}>
-              <Package size={14} color="#a855f7" /> KAYNAKLAR (RESOURCES)
+              <Package size={14} color="#a855f7" /> KAYNAKLAR
             </span>
             <span className="font-mono" style={{ fontWeight: 600 }}>{Math.round(session.resources)}%</span>
           </div>
@@ -193,7 +190,7 @@ export const HUD: React.FC<HUDProps> = ({
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '0.25rem' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)' }}>
-              <FileText size={14} color="#10b981" /> BİLGİ KAZANIMI (INFO)
+              <FileText size={14} color="#10b981" /> BİLGİ KAZANIMI
             </span>
             <span className="font-mono" style={{ fontWeight: 600 }}>{Math.round(session.information)}%</span>
           </div>
@@ -212,7 +209,7 @@ export const HUD: React.FC<HUDProps> = ({
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '0.25rem' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)' }}>
-              <Users size={14} color="#60a5fa" /> GRUP BÜTÜNLÜĞÜ (COHESION)
+              <Users size={14} color="#60a5fa" /> GRUP BÜTÜNLÜĞÜ
             </span>
             <span className="font-mono" style={{ fontWeight: 600 }}>{Math.round(session.group_cohesion)}%</span>
           </div>
@@ -231,7 +228,7 @@ export const HUD: React.FC<HUDProps> = ({
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '0.25rem' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)' }}>
-              <Compass size={14} color="#f43f5e" /> BÖLGE KARARLILIĞI (STABILITY)
+              <Compass size={14} color="#f43f5e" /> BÖLGE KARARLILIĞI
             </span>
             <span className="font-mono" style={{ fontWeight: 600 }}>{Math.round(session.zone_stability)}%</span>
           </div>
@@ -260,7 +257,7 @@ export const HUD: React.FC<HUDProps> = ({
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
           <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }} className="font-mono">
-            KATILIMCILAR (6/6)
+            EKİP ({session.characters.filter(c => c.alive && !c.separated).length}/{session.characters.length} kişi yanında)
           </span>
           <span style={{ fontSize: '0.65rem', color: 'var(--color-cyber)' }}>Ayrıntı &rarr;</span>
         </div>
@@ -358,7 +355,7 @@ export const HUD: React.FC<HUDProps> = ({
         </div>
 
         {/* Decision History & What-if */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.5rem' }}>
           <button
             onClick={onOpenHistory}
             style={{
@@ -379,25 +376,6 @@ export const HUD: React.FC<HUDProps> = ({
             KARAR GEÇMİŞİ
           </button>
 
-          <button
-            onClick={onOpenMethodology}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.4rem',
-              padding: '0.55rem',
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--text-primary)',
-              borderRadius: '6px',
-              fontSize: '0.75rem',
-              cursor: 'pointer',
-            }}
-          >
-            <BookOpen size={14} color="#34d399" />
-            METODOLOJİ
-          </button>
         </div>
 
         {/* Keyboard Shortcut Hints & Audio Toggle */}
@@ -413,7 +391,7 @@ export const HUD: React.FC<HUDProps> = ({
           }}
           className="font-mono"
         >
-          <span>Kısayollar: [1-4] Seç • [E] EDEN • [I] Envanter • [H] Geçmiş • [Esc] Kapat</span>
+          <span>Kısayollar: [1-5] Seç • [E] EDEN • [I] Envanter • [H] Geçmiş • [Esc] Kapat</span>
           <button
             onClick={handleToggleMute}
             title={muted ? 'Sesi Aç' : 'Sesi Kapat'}

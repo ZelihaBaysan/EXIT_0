@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
-import { Play, RotateCcw, BookOpen } from 'lucide-react';
+import { Play, RotateCcw } from 'lucide-react';
 
 interface StartScreenProps {
   onStartNew: (playerName: string, alpha: number) => void;
   onContinue?: () => void;
   hasExistingSession: boolean;
-  onOpenMethodology: () => void;
-  onLaunchDemo?: (scenario: string) => void;
   isLoading?: boolean;
 }
 
@@ -14,8 +12,6 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   onStartNew,
   onContinue,
   hasExistingSession,
-  onOpenMethodology,
-  onLaunchDemo,
   isLoading = false,
 }) => {
   const [playerName, setPlayerName] = useState<string>('Subject 07');
@@ -56,7 +52,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         {/* Main Title & Glitch Subtitle */}
         <div style={{ textAlign: 'center' }}>
           <h1
-            className="glitch-text glitch-active font-mono"
+            className="font-mono"
             data-text="EXIT_0"
             style={{
               fontSize: '3.5rem',
@@ -71,30 +67,6 @@ export const StartScreen: React.FC<StartScreenProps> = ({
 
           <div
             style={{
-              fontSize: '0.85rem',
-              color: '#38bdf8',
-              letterSpacing: '0.12em',
-              marginTop: '0.75rem',
-              fontWeight: 600,
-            }}
-            className="font-mono"
-          >
-            THERE IS ALWAYS A WAY OUT.
-          </div>
-          <div
-            style={{
-              fontSize: '0.75rem',
-              color: 'var(--text-muted)',
-              letterSpacing: '0.08em',
-              marginTop: '0.2rem',
-            }}
-            className="font-mono"
-          >
-            NOT EVERY EXIT IS FOR YOU.
-          </div>
-
-          <div
-            style={{
               fontSize: '0.7rem',
               color: 'var(--text-muted)',
               marginTop: '0.75rem',
@@ -102,7 +74,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
               paddingTop: '0.75rem',
             }}
           >
-            A Gamified Multi-Criteria Decision Support System for Survival Decisions Under Risk and Uncertainty
+            Afet tahliyesinde süre, güvenlik ve grup bütünlüğünü tartarak yedi kişinin sevkine karar ver.
           </div>
         </div>
 
@@ -185,7 +157,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
               }}
             >
               <Play size={18} />
-              SİMÜLASYONA BAŞLA // ENTER SIMULATION
+              SİMÜLASYONA BAŞLA
             </button>
 
             {hasExistingSession && onContinue && (
@@ -213,95 +185,8 @@ export const StartScreen: React.FC<StartScreenProps> = ({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={onOpenMethodology}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '0.5rem',
-                padding: '0.75rem',
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid var(--border-subtle)',
-                color: '#34d399',
-                borderRadius: '6px',
-                fontWeight: 600,
-                fontSize: '0.85rem',
-                cursor: 'pointer',
-              }}
-            >
-              <BookOpen size={16} />
-              METODOLOJİ VE AKADEMİK SUNUM MODU &rarr;
-            </button>
           </div>
 
-          {/* Quick Demo Shortcuts for Presenter */}
-          {onLaunchDemo && (
-            <div
-              style={{
-                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-                paddingTop: '0.85rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.45rem',
-              }}
-            >
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }} className="font-mono">
-                JÜRİ / DERS SUNUMU İÇİN HIZLI ATLAMALAR:
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.4rem' }}>
-                <button
-                  type="button"
-                  onClick={() => onLaunchDemo('assembly')}
-                  style={{
-                    padding: '0.45rem',
-                    background: 'rgba(239, 68, 68, 0.1)',
-                    border: '1px solid rgba(239, 68, 68, 0.3)',
-                    borderRadius: '4px',
-                    color: '#fca5a5',
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Sahte Sığınak
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onLaunchDemo('archive')}
-                  style={{
-                    padding: '0.45rem',
-                    background: 'rgba(56, 189, 248, 0.1)',
-                    border: '1px solid rgba(56, 189, 248, 0.3)',
-                    borderRadius: '4px',
-                    color: '#7dd3fc',
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Arşiv What-If
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onLaunchDemo('control')}
-                  style={{
-                    padding: '0.45rem',
-                    background: 'rgba(52, 211, 153, 0.1)',
-                    border: '1px solid rgba(52, 211, 153, 0.3)',
-                    borderRadius: '4px',
-                    color: '#6ee7b7',
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Kontrol Odası 0
-                </button>
-              </div>
-            </div>
-          )}
         </form>
       </div>
     </div>

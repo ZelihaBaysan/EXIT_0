@@ -3,7 +3,6 @@ import { GameSession } from './types/game';
 import { api } from './api/client';
 import { StartScreen } from './components/StartScreen';
 import { GamePage } from './pages/GamePage';
-import { MethodologyPage } from './pages/MethodologyPage';
 import { GlitchOverlay } from './components/GlitchOverlay';
 import './styles/index.css';
 import './styles/environments.css';
@@ -13,7 +12,7 @@ const SESSION_STORAGE_KEY = 'exit0_session_id';
 
 export const App: React.FC = () => {
   const [activeSession, setActiveSession] = useState<GameSession | null>(null);
-  const [view, setView] = useState<'START' | 'GAME' | 'METHODOLOGY'>('START');
+  const [view, setView] = useState<'START' | 'GAME'>('START');
   const [hasExistingSession, setHasExistingSession] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,21 +67,6 @@ export const App: React.FC = () => {
     setView('START');
   };
 
-  const handleLaunchDemo = async (scenario: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const session = await api.createDemoSession(scenario);
-      localStorage.setItem(SESSION_STORAGE_KEY, session.id);
-      setActiveSession(session);
-      setHasExistingSession(true);
-      setView('GAME');
-    } catch (err: any) {
-      setError(err.message || 'Demo oturumu başlatılamadı. FastAPI sunucusunu kontrol ediniz.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div style={{ position: 'relative', minHeight: '100vh', backgroundColor: 'var(--bg-primary)' }}>
@@ -114,8 +98,6 @@ export const App: React.FC = () => {
           onStartNew={handleStartNew}
           onContinue={handleContinue}
           hasExistingSession={hasExistingSession}
-          onOpenMethodology={() => setView('METHODOLOGY')}
-          onLaunchDemo={handleLaunchDemo}
           isLoading={loading}
         />
       )}
@@ -123,23 +105,10 @@ export const App: React.FC = () => {
       {view === 'GAME' && activeSession && (
         <GamePage
           initialSession={activeSession}
-          onOpenMethodology={() => setView('METHODOLOGY')}
           onRestartSession={handleRestartSession}
         />
       )}
 
-      {view === 'METHODOLOGY' && (
-        <MethodologyPage
-          onBackToGame={() => {
-            if (activeSession) {
-              setView('GAME');
-            } else {
-              setView('START');
-            }
-          }}
-          onLaunchDemo={handleLaunchDemo}
-        />
-      )}
     </div>
   );
 };

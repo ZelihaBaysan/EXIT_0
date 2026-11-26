@@ -194,20 +194,6 @@ class SensitivityResponse(BaseModel):
     explanation: str
 
 
-class AHPRequest(BaseModel):
-    matrix: List[List[float]]
-
-
-class AHPResponse(BaseModel):
-    matrix: List[List[float]]
-    weights: Dict[str, float]
-    lambda_max: float
-    ci: float
-    cr: float
-    is_consistent: bool
-    warning: Optional[str] = None
-
-
 class FinalReportResponse(BaseModel):
     session_id: str
     player_name: str

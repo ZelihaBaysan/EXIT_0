@@ -7,6 +7,43 @@ from seed_database import seed_all
 client = TestClient(app)
 
 
+@pytest.mark.parametrize(("audit", "dispatch", "destination"), [
+    ("relay_compare", "relay_reconcile", "control_01"),
+    ("relay_skip", "relay_defer", "control_01"),
+    ("relay_skip", "relay_dispatch_now", "ending_relay"),
+])
+def test_archive_dispatch(audit, dispatch, destination):
+    session_id = client.post("/api/sessions", json={"player_name": "Arşiv"}).json()["id"]
+    url = f"/api/sessions/{session_id}"
+
+    route = """
+        orient_proceed school_inspect_map bell_freeze stairs_floor_7 triage_rest_stabilize
+        med_improvise triage_step_to_city city_follow_sign cross_group_rescue dispatch_platform
+        ramp_count station_service_tunnel mall_employee_corridor alloc_battery lobby_enter
+        assembly_inspect_clocks loop_force_hatch maint_ignore_voices vest_witness consent_seal
+        arch_inspect_history regret_proceed_control
+    """.split()
+    for choice in [*route, audit]:
+        response = client.post(f"{url}/decision", json={"choice_id": choice})
+        assert response.status_code == 200, response.text
+
+    analysis = client.get(f"{url}/analysis").json()
+    ranked = {row["choice_id"] for row in analysis["ranking"]}
+    assert ("relay_reconcile" in ranked) == (audit == "relay_compare")
+    assert "relay_external" not in ranked
+    if audit == "relay_skip":
+        assert client.post(f"{url}/decision", json={"choice_id": "relay_reconcile"}).status_code == 400
+
+    response = client.post(f"{url}/decision", json={"choice_id": dispatch})
+    assert response.status_code == 200, response.text
+    assert response.json()["next_scene"]["id"] == destination
+    if destination == "ending_relay":
+        outcome = client.get(f"{url}/final-report").json()["final_outcome"]
+        assert outcome["physical_evacuated_count"] == 5
+        assert outcome["irreversibly_lost_count"] == 2
+        assert {p["code"] for p in outcome["characters"] if not p["alive"]} == {"lara", "kerem"}
+
+
 @pytest.fixture(scope="module", autouse=True)
 def init_db():
     Base.metadata.create_all(bind=engine)
@@ -21,15 +58,6 @@ def test_health_check():
     data = res.json()
     assert data["status"] == "ONLINE"
     assert "EXIT_0" in data["system"]
-
-
-def test_ahp_methodology():
-    res = client.get("/api/methodology/ahp")
-    assert res.status_code == 200
-    data = res.json()
-    assert data["is_consistent"] is True
-    assert data["cr"] < 0.10
-    assert "safety" in data["weights"]
 
 
 def test_full_session_lifecycle():
@@ -114,3 +142,55 @@ def test_full_session_lifecycle():
     sens_data = sens_res.json()
     assert len(sens_data["original_ranking"]) > 0
     assert len(sens_data["modified_ranking"]) > 0
+
+
+def test_documented_handoff_from_orientation():
+    session_id = client.post("/api/sessions", json={"player_name": "Sevk"}).json()["id"]
+    url = f"/api/sessions/{session_id}"
+    route = """
+        orient_inspect_room school_inspect_map bell_freeze stairs_floor_7
+        triage_rest_stabilize med_leave_behind triage_step_to_city city_comm_tower
+        cross_group_rescue dispatch_radio dispatch_sign ramp_reunite
+        station_service_tunnel mall_employee_corridor alloc_battery lobby_power
+        recorder_power ledger_copy assembly_rest_now loop_force_hatch
+        maint_ignore_voices vest_fault shift_read_consent consent_file
+        arch_inspect_history regret_proceed_control relay_compare relay_external
+    """.split()
+    for choice in route:
+        response = client.post(f"{url}/decision", json={"choice_id": choice})
+        assert response.status_code == 200, (choice, response.text)
+        state = response.json()["session_state"]
+        if choice == "ramp_reunite":
+            aras = next(c for c in state["characters"] if c["code"] == "aras")
+            assert aras["injured"] and not aras["separated"]
+        elif choice == "recorder_power":
+            assert "battery_pack" not in {item["code"] for item in state["items"]}
+    assert state["ending_id"] == "ending_handoff"
+    outcome = client.get(f"{url}/final-report").json()["final_outcome"]
+    assert outcome["physical_evacuated_count"] == 7
+    assert outcome["irreversibly_lost_count"] == 0
+    assert all(p["physically_evacuated"] for p in outcome["characters"])
+
+@pytest.mark.parametrize("ending", ["priority", "merge", "safe_forever", "purge", "true", "collapse"])
+def test_main_endings_from_a_new_session(ending):
+    session = client.post("/api/sessions", json={"player_name": "Rota"}).json()
+    url = f"/api/sessions/{session['id']}"
+    route = """
+        orient_inspect_room school_inspect_map bell_freeze stairs_floor_7 triage_rest_stabilize
+        med_use_kit triage_step_to_city city_follow_sign cross_group_rescue dispatch_platform
+        ramp_count station_search_control term_download_log mall_verify_security mannequin_observe
+        alloc_rush_bunker lobby_enter assembly_inspect_clocks loop_stay_refuse maint_trace_frequency
+        resid_cross_check vest_witness consent_file arch_explore_protocol proto_register_evidence
+    """.split()
+    if ending == "collapse":
+        index = route.index("station_search_control")
+        route[index:index + 2] = ["station_wait_train", "rush_up_stairs"]
+        route.append("regret_attempt_rewrite")
+    else:
+        route.extend(["regret_proceed_control", "relay_skip", "relay_defer",
+                      "control_open_dss", f"choice_ending_{ending}"])
+    for choice in route:
+        response = client.post(f"{url}/decision", json={"choice_id": choice})
+        assert response.status_code == 200, (choice, response.text)
+    result = client.get(f"{url}/final-report").json()
+    assert result["ending_id"] == ("game_over_00" if ending == "collapse" else f"ending_{ending}")

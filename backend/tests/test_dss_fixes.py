@@ -313,3 +313,7 @@ def test_bayes_evidence_update_and_notice(db):
     res = DecisionEngine.evaluate_scene_decision(scene, scene.choices, sess)
     assert res.get("dynamic_notice") is not None
     assert "looped_safe_zone" in res["dynamic_notice"]
+
+    later_scene = db.get(Scene, "archive_01")
+    later = DecisionEngine.evaluate_scene_decision(later_scene, later_scene.choices, sess)
+    assert not later.get("dynamic_notice")

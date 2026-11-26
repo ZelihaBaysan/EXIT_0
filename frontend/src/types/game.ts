@@ -169,16 +169,6 @@ export interface SensitivityResponse {
   explanation: string;
 }
 
-export interface AHPResponse {
-  matrix: number[][];
-  weights: Record<string, number>;
-  lambda_max: number;
-  ci: number;
-  cr: number;
-  is_consistent: boolean;
-  warning?: string;
-}
-
 /** Detailed narrative ending summary from backend calculate_final_outcome(). */
 export interface FinalOutcomeCharacter {
   code: string;

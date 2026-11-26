@@ -182,7 +182,7 @@ class DecisionEngine:
                 best_ch, weights, c_types, topsis_res["ranking"], state_ctx
             )
 
-            # Showcase moment: Check if scene is Assembly Area and looped_safe_zone evidence is discovered
+            # Check if scene is Assembly Area and looped_safe_zone evidence is discovered
             ev_codes = []
             if hasattr(session, "evidence"):
                 for e in session.evidence:
@@ -192,12 +192,11 @@ class DecisionEngine:
                     if code:
                         ev_codes.append(code)
 
-            if getattr(scene, "id", "") in ["assembly_02", "assembly_03", "assembly_escape"] or "looped_safe_zone" in ev_codes:
-                if "looped_safe_zone" in ev_codes:
-                    dynamic_notice = (
-                        "PREVIOUS RECOMMENDATION INVALIDATED: Yeni keşfedilen mekânsal döngü kanıtı (looped_safe_zone) "
-                        "sebebiyle sığınak güvenliği varsayımı çökmüştür. Tehdit modeli güncellenmiş ve acil tahliye seçenekleri önceliklendirilmiştir."
-                    )
+            if scene.id in {"assembly_02", "maintenance_01"} and "looped_safe_zone" in ev_codes:
+                dynamic_notice = (
+                    "PREVIOUS RECOMMENDATION INVALIDATED: Mekânsal döngü kanıtı "
+                    "(looped_safe_zone) sığınağın güvenli olduğu varsayımını geçersiz kıldı."
+                )
 
             return {
                 "scene_id": getattr(scene, "id", ""),

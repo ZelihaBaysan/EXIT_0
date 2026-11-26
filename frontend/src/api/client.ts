@@ -5,7 +5,6 @@ import {
   AnalysisResponse,
   WhatIfResponse,
   SensitivityResponse,
-  AHPResponse,
   FinalReportResponse,
   DecisionLog,
 } from '../types/game';
@@ -48,11 +47,6 @@ export const api = {
       }),
     }),
 
-  createDemoSession: (scenario: string) =>
-    request<GameSession>(`/api/sessions/demo/${scenario}`, {
-      method: 'POST',
-    }),
-
   getSession: (sessionId: string) =>
     request<GameSession>(`/api/sessions/${sessionId}`),
 
@@ -85,17 +79,6 @@ export const api = {
         criterion_weights: weights,
       }),
     }),
-
-  getAHP: () => request<AHPResponse>('/api/methodology/ahp'),
-
-  calculateAHP: (matrix: number[][]) =>
-    request<AHPResponse>('/api/methodology/ahp/calculate', {
-      method: 'POST',
-      body: JSON.stringify({ matrix }),
-    }),
-
-  getSceneTopsisDetails: (sceneId: string) =>
-    request<Record<string, any>>(`/api/methodology/scenes/${sceneId}/topsis-details`),
 
   getEvidence: (sessionId: string) =>
     request<{
